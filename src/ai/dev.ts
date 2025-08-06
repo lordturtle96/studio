@@ -1,1 +1,7 @@
-// Flows will be imported for their side effects in this file.
+import { config } from 'dotenv';
+config();
+
+import '@/ai/flows/generate-character-concept.ts';
+import '@/ai/flows/llm-alignment-tool.ts';
+import '@/ai/flows/generate-plot-outline.ts';
+import '@/ai/flows/generate-world-building-details.ts';
