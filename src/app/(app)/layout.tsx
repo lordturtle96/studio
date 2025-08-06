@@ -24,7 +24,7 @@ const PersonIcon = () => (
 );
 
 const ScrollIcon = () => (
-    <svg className="h-6 w-6" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" fill="currentColor">
+    <svg className="h-6 w-6" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" fill="currentColor">
         <defs>
             <linearGradient id="scrollGrad" x1="0%" y1="0%" x2="100%" y2="0%">
                 <stop offset="0%" style={{stopColor:"#f4e4bc", stopOpacity:1}} />
