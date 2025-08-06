@@ -1,8 +1,17 @@
+"use client";
+
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { Sparkles, Wand, ScrollText, Globe, Users } from 'lucide-react';
+import { useState, useEffect } from 'react';
 
 export default function Home() {
+  const [year, setYear] = useState(new Date().getFullYear());
+
+  useEffect(() => {
+    setYear(new Date().getFullYear());
+  }, []);
+
   return (
     <div className="flex flex-col min-h-screen bg-background text-foreground">
       <header className="container mx-auto px-4 py-6 flex justify-between items-center">
@@ -35,7 +44,7 @@ export default function Home() {
       </main>
 
       <footer className="container mx-auto px-4 py-6 text-center text-muted-foreground">
-        <p>&copy; {new Date().getFullYear()} Kemet. All rights reserved.</p>
+        <p>&copy; {year} Kemet. All rights reserved.</p>
       </footer>
     </div>
   );
