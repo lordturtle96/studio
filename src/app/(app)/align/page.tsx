@@ -32,7 +32,7 @@ export default function AlignerPage() {
   });
 
   useEffect(() => {
-    const textToAlign = localStorage.getItem('thoth-aligner-text');
+    const textToAlign = localStorage.getItem('kemet-aligner-text');
     if (textToAlign) {
       form.setValue('initialOutput', textToAlign);
     }

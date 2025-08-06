@@ -77,7 +77,7 @@ export default function CharacterGeneratorPage() {
 
   const sendToAligner = () => {
     if (!generatedText) return;
-    localStorage.setItem('thoth-aligner-text', generatedText);
+    localStorage.setItem('kemet-aligner-text', generatedText);
     router.push('/align');
   };
   
