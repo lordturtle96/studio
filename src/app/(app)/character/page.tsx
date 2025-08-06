@@ -5,9 +5,8 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useRouter } from 'next/navigation';
-import Image from 'next/image';
 
-import { generateCharacterConcept, GenerateCharacterConceptOutput } from '@/ai/flows/generate-character-concept';
+import { generateCharacterConcept } from '@/ai/flows/generate-character-concept';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
@@ -15,7 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useToast } from '@/hooks/use-toast';
-import { Wand, Loader2, Download, Copy, Sparkles, Image as ImageIcon } from 'lucide-react';
+import { Wand, Loader2, Download, Copy, Sparkles } from 'lucide-react';
 
 const characterFormSchema = z.object({
   genre: z.string().min(1, 'Please select a genre.'),
@@ -24,7 +23,7 @@ const characterFormSchema = z.object({
 
 export default function CharacterGeneratorPage() {
   const [isLoading, setIsLoading] = useState(false);
-  const [result, setResult] = useState<GenerateCharacterConceptOutput | null>(null);
+  const [generatedText, setGeneratedText] = useState('');
   const router = useRouter();
   const { toast } = useToast();
 
@@ -38,10 +37,11 @@ export default function CharacterGeneratorPage() {
 
   async function onSubmit(values: z.infer<typeof characterFormSchema>) {
     setIsLoading(true);
-    setResult(null);
+    setGeneratedText('');
     try {
-      const response = await generateCharacterConcept(values);
-      setResult(response);
+      await generateCharacterConcept(values, (chunk) => {
+        setGeneratedText(prev => prev + chunk);
+      });
     } catch (error) {
       console.error('Generation failed:', error);
       toast({
@@ -53,8 +53,6 @@ export default function CharacterGeneratorPage() {
       setIsLoading(false);
     }
   }
-
-  const generatedText = result?.characterConcept || '';
 
   const downloadText = () => {
     if (!generatedText) return;
@@ -160,20 +158,8 @@ export default function CharacterGeneratorPage() {
         <CardHeader>
           <CardTitle className="font-headline">Result</CardTitle>
         </CardHeader>
-        <CardContent className="flex-1 flex flex-col min-h-0 gap-4">
-          {result?.characterPortrait && (
-            <div className="relative aspect-video rounded-lg overflow-hidden border animate-in fade-in">
-              <Image src={result.characterPortrait} alt="Character Portrait" layout="fill" objectFit="cover" />
-            </div>
-          )}
-          {isLoading && !result && (
-             <div className="flex flex-col items-center justify-center flex-1 text-center text-muted-foreground p-4 rounded-md border border-dashed">
-                <ImageIcon className="h-12 w-12 mb-4 text-primary/50 animate-pulse" />
-                <p className="font-medium">Generating Character Portrait...</p>
-                <p className="text-sm">This can take a few moments.</p>
-              </div>
-          )}
-          <ScrollArea className="flex-1 rounded-md border p-4 bg-muted/20 whitespace-pre-wrap font-mono text-sm min-h-[200px] has-[[data-state=empty]]:flex has-[[data-state=empty]]:items-center has-[[data-state=empty]]:justify-center">
+        <CardContent className="flex-1 flex flex-col min-h-0">
+          <ScrollArea className="flex-1 rounded-md border p-4 bg-muted/20 whitespace-pre-wrap font-mono text-sm min-h-[300px] has-[[data-state=empty]]:flex has-[[data-state=empty]]:items-center has-[[data-state=empty]]:justify-center">
             {isLoading && !generatedText ? (
               <div className="flex items-center justify-center h-full text-muted-foreground"><Loader2 className="h-8 w-8 animate-spin" /></div>
             ) : generatedText ? (
