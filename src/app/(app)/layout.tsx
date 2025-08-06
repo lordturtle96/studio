@@ -94,7 +94,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   ];
 
   return (
-    <SidebarProvider defaultOpen={true}>
+    <SidebarProvider>
       <Sidebar collapsible="icon" variant="sidebar" side="left">
         <SidebarHeader className="h-16 flex items-center justify-center p-2 group-data-[collapsible=icon]:p-0">
           <Link href="/character" className="flex items-center gap-2 group-data-[collapsible=icon]:justify-center">
