@@ -7,7 +7,7 @@ import { Wand, Gem } from "lucide-react";
 import Link from 'next/link';
 
 const PersonIcon = () => (
-    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="currentColor">
+    <svg className="h-6 w-6" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" fill="currentColor">
         <defs>
             <radialGradient id="energyGrad" cx="50%" cy="50%" r="50%">
                 <stop offset="0%" style={{stopColor: "currentColor", stopOpacity: 1}} />
@@ -24,12 +24,12 @@ const PersonIcon = () => (
 );
 
 const ScrollIcon = () => (
-    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="currentColor" stroke="currentColor">
+    <svg className="h-6 w-6" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" fill="currentColor">
         <defs>
             <linearGradient id="scrollGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" style={{stopColor: "#f4e4bc", stopOpacity: 1}} />
-                <stop offset="50%" style={{stopColor: "#e8dcc0", stopOpacity: 1}} />
-                <stop offset="100%" style={{stopColor: "#d4af37", stopOpacity: 1}} />
+                <stop offset="0%" style={{stopColor:"#f4e4bc", stopOpacity:1}} />
+                <stop offset="50%" style={{stopColor:"#e8dcc0", stopOpacity:1}} />
+                <stop offset="100%" style={{stopColor:"#d4af37", stopOpacity:1}} />
             </linearGradient>
         </defs>
         <path d="M15 25 Q12 25 12 30 L12 70 Q12 75 15 75 L85 75 Q88 75 88 70 L88 30 Q88 25 85 25 Z" fill="url(#scrollGrad)" stroke="#b8860b" strokeWidth="2" />
@@ -49,7 +49,7 @@ const ScrollIcon = () => (
 );
 
 const CityIcon = () => (
-    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="currentColor">
+    <svg className="h-6 w-6" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" fill="currentColor">
          <defs>
             <radialGradient id="cosmicGrad" cx="50%" cy="50%" r="50%">
                 <stop offset="0%" style={{stopColor: "#87ceeb", stopOpacity:0.3}} />
@@ -94,8 +94,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   ];
 
   return (
-    <SidebarProvider>
-      <Sidebar collapsible="icon" variant="sidebar" side="left" defaultOpen={true}>
+    <SidebarProvider defaultOpen={true}>
+      <Sidebar collapsible="icon" variant="sidebar" side="left">
         <SidebarHeader className="h-16 flex items-center justify-center p-2 group-data-[collapsible=icon]:p-0">
           <Link href="/character" className="flex items-center gap-2 group-data-[collapsible=icon]:justify-center">
             <Wand className="size-8 text-primary group-data-[collapsible=icon]:size-6 transition-all" />
