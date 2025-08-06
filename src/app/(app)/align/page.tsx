@@ -6,14 +6,13 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useToast } from '@/hooks/use-toast';
 
-import { alignLlmOutput, AlignLlmOutputOutput } from '@/ai/flows/llm-alignment-tool';
+import { alignLlmOutput } from '@/ai/flows/llm-alignment-tool';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Textarea } from '@/components/ui/textarea';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Wand, Loader2, Download, Copy } from 'lucide-react';
-import { Separator } from '@/components/ui/separator';
+import { Wand, Loader2, Download, Copy, Sparkles } from 'lucide-react';
 
 const alignFormSchema = z.object({
   initialOutput: z.string().min(1, 'Initial output cannot be empty.'),
@@ -23,7 +22,7 @@ const alignFormSchema = z.object({
 
 export default function AlignerPage() {
   const [isLoading, setIsLoading] = useState(false);
-  const [result, setResult] = useState<AlignLlmOutputOutput | null>(null);
+  const [generatedText, setGeneratedText] = useState('');
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof alignFormSchema>>({
@@ -40,10 +39,11 @@ export default function AlignerPage() {
 
   async function onSubmit(values: z.infer<typeof alignFormSchema>) {
     setIsLoading(true);
-    setResult(null);
+    setGeneratedText('');
     try {
-      const response = await alignLlmOutput(values);
-      setResult(response);
+      await alignLlmOutput(values, (chunk) => {
+        setGeneratedText(prev => prev + chunk);
+      });
     } catch (error) {
       console.error('Alignment failed:', error);
       toast({
@@ -56,8 +56,6 @@ export default function AlignerPage() {
     }
   }
   
-  const generatedText = result?.refinedOutput || '';
-
   const downloadText = () => {
     if (!generatedText) return;
     const blob = new Blob([generatedText], { type: 'text/plain' });
@@ -77,6 +75,14 @@ export default function AlignerPage() {
       toast({ title: 'Copied to clipboard!' });
     });
   };
+  
+  const ResultEmptyState = () => (
+    <div className="flex flex-col items-center justify-center h-full text-center text-muted-foreground p-4">
+      <Sparkles className="h-12 w-12 mb-4 text-primary/50" />
+      <p className="font-medium">Refined Result</p>
+      <p className="text-sm">Your aligned and refined content will appear here.</p>
+    </div>
+  );
 
   return (
     <Form {...form}>
@@ -127,12 +133,17 @@ export default function AlignerPage() {
 
         <Card className="flex flex-col">
           <CardHeader>
-            <CardTitle className="font-headline">Refined Result</CardTitle>
-            <CardDescription>Your aligned and refined content will appear here.</CardDescription>
+            <CardTitle className="font-headline">Result</CardTitle>
           </CardHeader>
           <CardContent className="flex-1 flex flex-col min-h-0">
-            <ScrollArea className="flex-1 rounded-md border p-4 bg-muted/20 whitespace-pre-wrap font-mono text-sm min-h-[300px]">
-              {isLoading ? <div className="flex items-center justify-center h-full text-muted-foreground"><Loader2 className="h-8 w-8 animate-spin" /></div> : (generatedText || "...")}
+            <ScrollArea className="flex-1 rounded-md border p-4 bg-muted/20 whitespace-pre-wrap font-mono text-sm min-h-[300px] has-[[data-state=empty]]:flex has-[[data-state=empty]]:items-center has-[[data-state=empty]]:justify-center">
+              {isLoading && !generatedText ? (
+                <div className="flex items-center justify-center h-full text-muted-foreground"><Loader2 className="h-8 w-8 animate-spin" /></div>
+              ) : generatedText ? (
+                <p data-state="filled" className="animate-in fade-in">{generatedText}</p>
+              ) : (
+                <div data-state="empty"><ResultEmptyState /></div>
+              )}
             </ScrollArea>
           </CardContent>
           <CardFooter className="justify-end gap-2">

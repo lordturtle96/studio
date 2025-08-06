@@ -1,5 +1,3 @@
-// This file is machine-generated - edit at your own risk.
-
 'use server';
 
 /**
@@ -12,6 +10,7 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import { generateStream } from 'genkit/generate';
 
 const GenerateWorldBuildingDetailsInputSchema = z.object({
   genre: z.string().describe('The genre of the world (e.g., fantasy, sci-fi, steampunk).'),
@@ -21,21 +20,24 @@ const GenerateWorldBuildingDetailsInputSchema = z.object({
 });
 export type GenerateWorldBuildingDetailsInput = z.infer<typeof GenerateWorldBuildingDetailsInputSchema>;
 
-const GenerateWorldBuildingDetailsOutputSchema = z.object({
-  worldDetails: z.string().describe('Detailed description of the world-building elements generated.'),
-});
-export type GenerateWorldBuildingDetailsOutput = z.infer<typeof GenerateWorldBuildingDetailsOutputSchema>;
+export type GenerateWorldBuildingDetailsOutput = string;
 
 export async function generateWorldBuildingDetails(
-  input: GenerateWorldBuildingDetailsInput
-): Promise<GenerateWorldBuildingDetailsOutput> {
-  return generateWorldBuildingDetailsFlow(input);
+  input: GenerateWorldBuildingDetailsInput,
+  onChunk: (chunk: string) => void
+) {
+  const stream = await generateWorldBuildingDetailsFlow({
+    input,
+    stream: true,
+    onChunk: (chunk) => onChunk(chunk.worldDetails)
+  });
+  return stream.output();
 }
 
 const prompt = ai.definePrompt({
   name: 'generateWorldBuildingDetailsPrompt',
   input: {schema: GenerateWorldBuildingDetailsInputSchema},
-  output: {schema: GenerateWorldBuildingDetailsOutputSchema},
+  output: {schema: z.object({ worldDetails: z.string().describe('Detailed description of the world-building elements generated.') })},
   prompt: `You are a world-building assistant that helps generate details for fictional worlds based on a given genre, theme, and specific aspects to focus on.
 
   Genre: {{{genre}}}
@@ -52,10 +54,24 @@ const generateWorldBuildingDetailsFlow = ai.defineFlow(
   {
     name: 'generateWorldBuildingDetailsFlow',
     inputSchema: GenerateWorldBuildingDetailsInputSchema,
-    outputSchema: GenerateWorldBuildingDetailsOutputSchema,
+    outputSchema: z.object({ worldDetails: z.string() }),
+    stream: true,
   },
-  async input => {
-    const {output} = await prompt(input);
-    return output!;
+  async (input, streamingCallback) => {
+    const {stream} = ai.generateStream({
+        prompt: (await prompt.render({input})).prompt,
+        output: {
+          schema: z.object({ worldDetails: z.string() })
+        }
+      });
+
+    let result = { worldDetails: '' };
+    for await (const chunk of stream) {
+      if (chunk.worldDetails) {
+        result.worldDetails += chunk.worldDetails;
+        streamingCallback(chunk);
+      }
+    }
+    return result;
   }
 );

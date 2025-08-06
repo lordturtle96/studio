@@ -3,7 +3,7 @@
 /**
  * @fileOverview Character concept generation flow.
  *
- * - generateCharacterConcept - A function that generates character concepts.
+ * - generateCharacterConcept - A function that generates character concepts and a visual portrait.
  * - GenerateCharacterConceptInput - The input type for the generateCharacterConcept function.
  * - GenerateCharacterConceptOutput - The return type for the generateCharacterConcept function.
  */
@@ -19,34 +19,76 @@ export type GenerateCharacterConceptInput = z.infer<typeof GenerateCharacterConc
 
 const GenerateCharacterConceptOutputSchema = z.object({
   characterConcept: z.string().describe('A creative character concept.'),
+  characterPortrait: z.string().optional().describe("A data URI of a portrait of the character. It must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."),
 });
 export type GenerateCharacterConceptOutput = z.infer<typeof GenerateCharacterConceptOutputSchema>;
 
 export async function generateCharacterConcept(input: GenerateCharacterConceptInput): Promise<GenerateCharacterConceptOutput> {
-  return generateCharacterConceptFlow(input);
+  const [conceptResult, imageResult] = await Promise.all([
+    generateCharacterConceptFlow(input),
+    generateCharacterImageFlow(input)
+  ]);
+
+  return {
+    characterConcept: conceptResult.characterConcept,
+    characterPortrait: imageResult.characterPortrait
+  }
 }
 
-const prompt = ai.definePrompt({
+const textPrompt = ai.definePrompt({
   name: 'generateCharacterConceptPrompt',
   input: {schema: GenerateCharacterConceptInputSchema},
-  output: {schema: GenerateCharacterConceptOutputSchema},
+  output: {schema: z.object({ characterConcept: z.string().describe('A creative character concept.') })},
   prompt: `You are a creative character concept generator for various genres.
 
   Generate a character concept based on the given genre and description.
 
   Genre: {{{genre}}}
   Description: {{{description}}}
-  Concept:`, // Removed Handlebars {{#if}} check to simplify the prompt
+  Concept:`,
+});
+
+const imagePrompt = ai.definePrompt({
+  name: 'generateCharacterImagePrompt',
+  input: {schema: GenerateCharacterConceptInputSchema},
+  prompt: `Generate a photorealistic portrait of a character based on the following details. The portrait should be dramatic and cinematic.
+
+  Genre: {{{genre}}}
+  Description: {{{description}}}`,
 });
 
 const generateCharacterConceptFlow = ai.defineFlow(
   {
     name: 'generateCharacterConceptFlow',
     inputSchema: GenerateCharacterConceptInputSchema,
-    outputSchema: GenerateCharacterConceptOutputSchema,
+    outputSchema: z.object({ characterConcept: z.string() }),
   },
-  async input => {
-    const {output} = await prompt(input);
+  async (input) => {
+    const {output} = await textPrompt(input);
     return output!;
+  }
+);
+
+const generateCharacterImageFlow = ai.defineFlow(
+  {
+    name: 'generateCharacterImageFlow',
+    inputSchema: GenerateCharacterConceptInputSchema,
+    outputSchema: z.object({ characterPortrait: z.string().optional() }),
+  },
+  async (input) => {
+    try {
+      const {media} = await ai.generate({
+        model: 'googleai/gemini-2.0-flash-preview-image-generation',
+        prompt: (await imagePrompt.render({input})).prompt,
+        config: {
+          responseModalities: ['TEXT', 'IMAGE'],
+        },
+      });
+      return { characterPortrait: media.url };
+    } catch (e) {
+      console.error("Image generation failed", e);
+      // Return successfully without an image if generation fails
+      return { characterPortrait: undefined };
+    }
   }
 );

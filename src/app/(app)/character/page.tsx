@@ -5,6 +5,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useRouter } from 'next/navigation';
+import Image from 'next/image';
 
 import { generateCharacterConcept, GenerateCharacterConceptOutput } from '@/ai/flows/generate-character-concept';
 import { Button } from '@/components/ui/button';
@@ -14,7 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useToast } from '@/hooks/use-toast';
-import { Wand, Loader2, Download, Copy } from 'lucide-react';
+import { Wand, Loader2, Download, Copy, Sparkles, Image as ImageIcon } from 'lucide-react';
 
 const characterFormSchema = z.object({
   genre: z.string().min(1, 'Please select a genre.'),
@@ -81,6 +82,14 @@ export default function CharacterGeneratorPage() {
     router.push('/align');
   };
   
+  const ResultEmptyState = () => (
+    <div className="flex flex-col items-center justify-center h-full text-center text-muted-foreground p-4">
+      <Sparkles className="h-12 w-12 mb-4 text-primary/50" />
+      <p className="font-medium">Character Concept</p>
+      <p className="text-sm">Your generated character concept will appear here.</p>
+    </div>
+  );
+
   return (
     <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
       <Card className="lg:col-span-1">
@@ -150,16 +159,27 @@ export default function CharacterGeneratorPage() {
       <Card className="lg:col-span-2 flex flex-col">
         <CardHeader>
           <CardTitle className="font-headline">Result</CardTitle>
-          <CardDescription>Your generated character concept will appear here.</CardDescription>
         </CardHeader>
-        <CardContent className="flex-1 flex flex-col min-h-0">
-          <ScrollArea className="flex-1 rounded-md border p-4 bg-muted/20 whitespace-pre-wrap font-mono text-sm min-h-[300px]">
-            {isLoading ? (
-              <div className="flex items-center justify-center h-full text-muted-foreground">
-                <Loader2 className="h-8 w-8 animate-spin" />
+        <CardContent className="flex-1 flex flex-col min-h-0 gap-4">
+          {result?.characterPortrait && (
+            <div className="relative aspect-video rounded-lg overflow-hidden border animate-in fade-in">
+              <Image src={result.characterPortrait} alt="Character Portrait" layout="fill" objectFit="cover" />
+            </div>
+          )}
+          {isLoading && !result && (
+             <div className="flex flex-col items-center justify-center flex-1 text-center text-muted-foreground p-4 rounded-md border border-dashed">
+                <ImageIcon className="h-12 w-12 mb-4 text-primary/50 animate-pulse" />
+                <p className="font-medium">Generating Character Portrait...</p>
+                <p className="text-sm">This can take a few moments.</p>
               </div>
+          )}
+          <ScrollArea className="flex-1 rounded-md border p-4 bg-muted/20 whitespace-pre-wrap font-mono text-sm min-h-[200px] has-[[data-state=empty]]:flex has-[[data-state=empty]]:items-center has-[[data-state=empty]]:justify-center">
+            {isLoading && !generatedText ? (
+              <div className="flex items-center justify-center h-full text-muted-foreground"><Loader2 className="h-8 w-8 animate-spin" /></div>
+            ) : generatedText ? (
+              <p data-state="filled" className="animate-in fade-in">{generatedText}</p>
             ) : (
-              generatedText || "..."
+              <div data-state="empty"><ResultEmptyState/></div>
             )}
           </ScrollArea>
         </CardContent>

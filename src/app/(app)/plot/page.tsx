@@ -6,7 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useRouter } from 'next/navigation';
 
-import { generatePlotOutline, GeneratePlotOutlineOutput } from '@/ai/flows/generate-plot-outline';
+import { generatePlotOutline } from '@/ai/flows/generate-plot-outline';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
@@ -14,7 +14,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useToast } from '@/hooks/use-toast';
-import { Wand, Loader2, Download, Copy } from 'lucide-react';
+import { Wand, Loader2, Download, Copy, Sparkles } from 'lucide-react';
 
 const plotFormSchema = z.object({
   genre: z.string().min(1, 'Genre is required.'),
@@ -26,7 +26,7 @@ const plotFormSchema = z.object({
 
 export default function PlotGeneratorPage() {
   const [isLoading, setIsLoading] = useState(false);
-  const [result, setResult] = useState<GeneratePlotOutlineOutput | null>(null);
+  const [generatedText, setGeneratedText] = useState('');
   const router = useRouter();
   const { toast } = useToast();
 
@@ -37,10 +37,11 @@ export default function PlotGeneratorPage() {
 
   async function onSubmit(values: z.infer<typeof plotFormSchema>) {
     setIsLoading(true);
-    setResult(null);
+    setGeneratedText('');
     try {
-      const response = await generatePlotOutline(values);
-      setResult(response);
+      await generatePlotOutline(values, (chunk) => {
+        setGeneratedText(prev => prev + chunk);
+      });
     } catch (error) {
       console.error('Generation failed:', error);
       toast({
@@ -52,8 +53,6 @@ export default function PlotGeneratorPage() {
       setIsLoading(false);
     }
   }
-
-  const generatedText = result?.plotOutline || '';
 
   const downloadText = () => {
     if (!generatedText) return;
@@ -80,6 +79,14 @@ export default function PlotGeneratorPage() {
     localStorage.setItem('kemet-aligner-text', generatedText);
     router.push('/align');
   };
+
+  const ResultEmptyState = () => (
+    <div className="flex flex-col items-center justify-center h-full text-center text-muted-foreground p-4">
+      <Sparkles className="h-12 w-12 mb-4 text-primary/50" />
+      <p className="font-medium">Plot Outline</p>
+      <p className="text-sm">Your generated plot outline will appear here.</p>
+    </div>
+  );
 
   return (
     <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -138,11 +145,16 @@ export default function PlotGeneratorPage() {
       <Card className="lg:col-span-2 flex flex-col">
         <CardHeader>
           <CardTitle className="font-headline">Result</CardTitle>
-          <CardDescription>Your generated plot outline will appear here.</CardDescription>
         </CardHeader>
         <CardContent className="flex-1 flex flex-col min-h-0">
-          <ScrollArea className="flex-1 rounded-md border p-4 bg-muted/20 whitespace-pre-wrap font-mono text-sm min-h-[300px]">
-            {isLoading ? <div className="flex items-center justify-center h-full text-muted-foreground"><Loader2 className="h-8 w-8 animate-spin" /></div> : (generatedText || "...")}
+          <ScrollArea className="flex-1 rounded-md border p-4 bg-muted/20 whitespace-pre-wrap font-mono text-sm min-h-[300px] has-[[data-state=empty]]:flex has-[[data-state=empty]]:items-center has-[[data-state=empty]]:justify-center">
+            {isLoading && !generatedText ? (
+              <div className="flex items-center justify-center h-full text-muted-foreground"><Loader2 className="h-8 w-8 animate-spin" /></div>
+            ) : generatedText ? (
+              <p data-state="filled" className="animate-in fade-in">{generatedText}</p>
+            ) : (
+              <div data-state="empty"><ResultEmptyState /></div>
+            )}
           </ScrollArea>
         </CardContent>
         <CardFooter className="justify-end gap-2">

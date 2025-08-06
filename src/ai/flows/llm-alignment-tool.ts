@@ -9,6 +9,7 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import { generateStream } from 'genkit/generate';
 
 const AlignLlmOutputInputSchema = z.object({
   initialOutput: z.string().describe('The initial output from the LLM.'),
@@ -17,30 +18,46 @@ const AlignLlmOutputInputSchema = z.object({
 });
 export type AlignLlmOutputInput = z.infer<typeof AlignLlmOutputInputSchema>;
 
-const AlignLlmOutputOutputSchema = z.object({
-  refinedOutput: z.string().describe('The refined output from the LLM based on user feedback and guidance.'),
-});
-export type AlignLlmOutputOutput = z.infer<typeof AlignLlmOutputOutputSchema>;
+export type AlignLlmOutputOutput = string;
 
-export async function alignLlmOutput(input: AlignLlmOutputInput): Promise<AlignLlmOutputOutput> {
-  return alignLlmOutputFlow(input);
+export async function alignLlmOutput(input: AlignLlmOutputInput, onChunk: (chunk: string) => void) {
+  const stream = await alignLlmOutputFlow({
+    input,
+    stream: true,
+    onChunk: (chunk) => onChunk(chunk.refinedOutput)
+  });
+  return stream.output();
 }
 
 const prompt = ai.definePrompt({
   name: 'alignLlmOutputPrompt',
   input: {schema: AlignLlmOutputInputSchema},
-  output: {schema: AlignLlmOutputOutputSchema},
-  prompt: `You are an AI alignment tool. You will refine the initial LLM output based on user feedback and guidance to better align with the user's vision and preferences.\n\nInitial Output: {{{initialOutput}}}\n\nFeedback: {{{feedback}}}\n\nGuidance: {{{guidance}}}\n\nRefined Output:`, // The prompt now includes the guidance parameter.
+  output: {schema: z.object({ refinedOutput: z.string().describe('The refined output from the LLM based on user feedback and guidance.') })},
+  prompt: `You are an AI alignment tool. You will refine the initial LLM output based on user feedback and guidance to better align with the user's vision and preferences.\n\nInitial Output: {{{initialOutput}}}\n\nFeedback: {{{feedback}}}\n\nGuidance: {{{guidance}}}\n\nRefined Output:`,
 });
 
 const alignLlmOutputFlow = ai.defineFlow(
   {
     name: 'alignLlmOutputFlow',
     inputSchema: AlignLlmOutputInputSchema,
-    outputSchema: AlignLlmOutputOutputSchema,
+    outputSchema: z.object({ refinedOutput: z.string() }),
+    stream: true,
   },
-  async input => {
-    const {output} = await prompt(input);
-    return output!;
+  async (input, streamingCallback) => {
+    const {stream} = ai.generateStream({
+        prompt: (await prompt.render({input})).prompt,
+        output: {
+          schema: z.object({ refinedOutput: z.string() })
+        }
+      });
+    
+    let result = { refinedOutput: '' };
+    for await (const chunk of stream) {
+      if(chunk.refinedOutput) {
+        result.refinedOutput += chunk.refinedOutput;
+        streamingCallback(chunk);
+      }
+    }
+    return result;
   }
 );
