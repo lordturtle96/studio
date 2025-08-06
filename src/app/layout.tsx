@@ -3,7 +3,7 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 
 export const metadata: Metadata = {
-  title: 'Genesis Forge',
+  title: 'Thoth',
   description: 'AI-powered generator for character concepts, plot outlines, and world-building details.',
 };
 

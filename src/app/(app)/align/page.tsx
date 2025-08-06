@@ -32,7 +32,7 @@ export default function AlignerPage() {
   });
 
   useEffect(() => {
-    const textToAlign = localStorage.getItem('genesis-forge-aligner-text');
+    const textToAlign = localStorage.getItem('thoth-aligner-text');
     if (textToAlign) {
       form.setValue('initialOutput', textToAlign);
     }

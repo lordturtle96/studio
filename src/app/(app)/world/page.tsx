@@ -76,7 +76,7 @@ export default function WorldGeneratorPage() {
 
   const sendToAligner = () => {
     if (!generatedText) return;
-    localStorage.setItem('genesis-forge-aligner-text', generatedText);
+    localStorage.setItem('thoth-aligner-text', generatedText);
     router.push('/align');
   };
 

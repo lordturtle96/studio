@@ -8,7 +8,7 @@ export default function Home() {
       <header className="container mx-auto px-4 py-6 flex justify-between items-center">
         <div className="flex items-center gap-2">
           <Wand className="h-8 w-8 text-primary" />
-          <h1 className="text-2xl font-bold font-headline">Genesis Forge</h1>
+          <h1 className="text-2xl font-bold font-headline">Thoth</h1>
         </div>
         <Button asChild>
           <Link href="/character">Enter The Forge</Link>
@@ -24,7 +24,7 @@ export default function Home() {
           </h2>
         </div>
         <p className="max-w-2xl text-lg md:text-xl text-muted-foreground mb-12">
-          Your ultimate companion for creating rich, detailed worlds. From character concepts to sprawling plotlines, Genesis Forge brings your imagination to life.
+          Your ultimate companion for creating rich, detailed worlds. From character concepts to sprawling plotlines, Thoth brings your imagination to life.
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8 max-w-4xl w-full">
           <FeatureCard icon={<Users className="h-8 w-8" />} title="Characters" description="Generate unique characters with rich backstories and motivations." />
@@ -35,7 +35,7 @@ export default function Home() {
       </main>
 
       <footer className="container mx-auto px-4 py-6 text-center text-muted-foreground">
-        <p>&copy; {new Date().getFullYear()} Genesis Forge. All rights reserved.</p>
+        <p>&copy; {new Date().getFullYear()} Thoth. All rights reserved.</p>
       </footer>
     </div>
   );
