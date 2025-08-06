@@ -136,7 +136,7 @@ export default function WorldGeneratorPage() {
       
       <Card className="lg:col-span-2 flex flex-col">
         <CardHeader>
-          <CardTitle className="font-headline">Result</CardTitle>
+          <CardTitle className="font-headline">World Details</CardTitle>
         </CardHeader>
         <CardContent className="flex-1 flex flex-col min-h-0">
           <ScrollArea className="flex-1 rounded-md border p-4 bg-muted/20 whitespace-pre-wrap font-mono text-sm min-h-[300px] has-[[data-state=empty]]:flex has-[[data-state=empty]]:items-center has-[[data-state=empty]]:justify-center">

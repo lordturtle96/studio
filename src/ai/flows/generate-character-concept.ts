@@ -24,7 +24,7 @@ export async function generateCharacterConcept(input: GenerateCharacterConceptIn
   const stream = await generateCharacterConceptFlow({
     input,
     stream: true,
-    onChunk: (chunk) => onChunk(chunk.characterConcept)
+    onChunk: (chunk) => onChunk(chunk)
   });
   return stream.output();
 }
@@ -39,30 +39,29 @@ const prompt = ai.definePrompt({
 
   Genre: {{{genre}}}
   Description: {{{description}}}
-  Concept:`,
+  
+  Return only the generated character concept.`,
 });
 
 const generateCharacterConceptFlow = ai.defineFlow(
   {
     name: 'generateCharacterConceptFlow',
     inputSchema: GenerateCharacterConceptInputSchema,
-    outputSchema: z.object({ characterConcept: z.string() }),
+    outputSchema: z.string(),
     stream: true,
   },
   async (input, streamingCallback) => {
     const {stream} = ai.generateStream({
         prompt: (await prompt.render({input})).prompt,
         output: {
-          schema: z.object({ characterConcept: z.string() })
+          schema: z.string()
         }
       });
 
-    let result = { characterConcept: '' };
+    let result = '';
     for await (const chunk of stream) {
-      if (chunk.characterConcept) {
-        result.characterConcept += chunk.characterConcept;
-        streamingCallback(chunk);
-      }
+      result += chunk;
+      streamingCallback(chunk);
     }
     return result;
   }

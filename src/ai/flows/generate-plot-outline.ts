@@ -30,7 +30,7 @@ export async function generatePlotOutline(input: GeneratePlotOutlineInput, onChu
   const stream = await generatePlotOutlineFlow({
     input,
     stream: true,
-    onChunk: (chunk) => onChunk(chunk.plotOutline)
+    onChunk: (chunk) => onChunk(chunk)
   });
   return stream.output();
 }
@@ -38,7 +38,7 @@ export async function generatePlotOutline(input: GeneratePlotOutlineInput, onChu
 const prompt = ai.definePrompt({
   name: 'generatePlotOutlinePrompt',
   input: {schema: GeneratePlotOutlineInputSchema},
-  output: {schema: z.object({ plotOutline: z.string().describe('A detailed plot outline for the story.') })},
+  output: {schema: z.string().describe('A detailed plot outline for the story.')},
   prompt: `You are a creative story writer. Your task is to generate a detailed plot outline for a story based on the provided information.
 
   Genre: {{{genre}}}
@@ -47,7 +47,7 @@ const prompt = ai.definePrompt({
   Setting: {{{setting}}}
   Additional Details: {{{additionalDetails}}}
 
-  Please provide a plot outline that includes a clear beginning, rising action, climax, falling action, and resolution. The plot outline should be well-structured and engaging.
+  Please provide a plot outline that includes a clear beginning, rising action, climax, falling action, and resolution. The plot outline should be well-structured and engaging. Return only the plot outline.
   `,
 });
 
@@ -55,23 +55,21 @@ const generatePlotOutlineFlow = ai.defineFlow(
   {
     name: 'generatePlotOutlineFlow',
     inputSchema: GeneratePlotOutlineInputSchema,
-    outputSchema: z.object({ plotOutline: z.string() }),
+    outputSchema: z.string(),
     stream: true,
   },
   async (input, streamingCallback) => {
     const {stream} = ai.generateStream({
         prompt: (await prompt.render({input})).prompt,
         output: {
-          schema: z.object({ plotOutline: z.string() })
+          schema: z.string()
         }
       });
 
-    let result = { plotOutline: '' };
+    let result = "";
     for await (const chunk of stream) {
-      if (chunk.plotOutline) {
-        result.plotOutline += chunk.plotOutline;
-        streamingCallback(chunk);
-      }
+      result += chunk;
+      streamingCallback(chunk);
     }
     return result;
   }

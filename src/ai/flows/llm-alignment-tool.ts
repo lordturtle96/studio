@@ -24,7 +24,7 @@ export async function alignLlmOutput(input: AlignLlmOutputInput, onChunk: (chunk
   const stream = await alignLlmOutputFlow({
     input,
     stream: true,
-    onChunk: (chunk) => onChunk(chunk.refinedOutput)
+    onChunk: (chunk) => onChunk(chunk)
   });
   return stream.output();
 }
@@ -32,31 +32,37 @@ export async function alignLlmOutput(input: AlignLlmOutputInput, onChunk: (chunk
 const prompt = ai.definePrompt({
   name: 'alignLlmOutputPrompt',
   input: {schema: AlignLlmOutputInputSchema},
-  output: {schema: z.object({ refinedOutput: z.string().describe('The refined output from the LLM based on user feedback and guidance.') })},
-  prompt: `You are an AI alignment tool. You will refine the initial LLM output based on user feedback and guidance to better align with the user's vision and preferences.\n\nInitial Output: {{{initialOutput}}}\n\nFeedback: {{{feedback}}}\n\nGuidance: {{{guidance}}}\n\nRefined Output:`,
+  output: {schema: z.string().describe('The refined output from the LLM based on user feedback and guidance.')},
+  prompt: `You are an AI alignment tool. You will refine the initial LLM output based on user feedback and guidance to better align with the user's vision and preferences.
+  
+  Initial Output: {{{initialOutput}}}
+  
+  Feedback: {{{feedback}}}
+  
+  Guidance: {{{guidance}}}
+  
+  Return only the refined output.`,
 });
 
 const alignLlmOutputFlow = ai.defineFlow(
   {
     name: 'alignLlmOutputFlow',
     inputSchema: AlignLlmOutputInputSchema,
-    outputSchema: z.object({ refinedOutput: z.string() }),
+    outputSchema: z.string(),
     stream: true,
   },
   async (input, streamingCallback) => {
     const {stream} = ai.generateStream({
         prompt: (await prompt.render({input})).prompt,
         output: {
-          schema: z.object({ refinedOutput: z.string() })
+          schema: z.string()
         }
       });
     
-    let result = { refinedOutput: '' };
+    let result = "";
     for await (const chunk of stream) {
-      if(chunk.refinedOutput) {
-        result.refinedOutput += chunk.refinedOutput;
-        streamingCallback(chunk);
-      }
+      result += chunk;
+      streamingCallback(chunk);
     }
     return result;
   }

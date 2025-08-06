@@ -29,7 +29,7 @@ export async function generateWorldBuildingDetails(
   const stream = await generateWorldBuildingDetailsFlow({
     input,
     stream: true,
-    onChunk: (chunk) => onChunk(chunk.worldDetails)
+    onChunk: (chunk) => onChunk(chunk)
   });
   return stream.output();
 }
@@ -37,7 +37,7 @@ export async function generateWorldBuildingDetails(
 const prompt = ai.definePrompt({
   name: 'generateWorldBuildingDetailsPrompt',
   input: {schema: GenerateWorldBuildingDetailsInputSchema},
-  output: {schema: z.object({ worldDetails: z.string().describe('Detailed description of the world-building elements generated.') })},
+  output: {schema: z.string().describe('Detailed description of the world-building elements generated.') },
   prompt: `You are a world-building assistant that helps generate details for fictional worlds based on a given genre, theme, and specific aspects to focus on.
 
   Genre: {{{genre}}}
@@ -45,32 +45,28 @@ const prompt = ai.definePrompt({
   Details to Focus On: {{{details}}}
   Existing World Information: {{{existingWorldInfo}}}
 
-  Generate detailed descriptions for the specified aspects of the world, ensuring they align with the given genre and theme. Be creative and provide unique and engaging details.
-
-  World Details:`, 
+  Generate detailed descriptions for the specified aspects of the world, ensuring they align with the given genre and theme. Be creative and provide unique and engaging details. Return only the world details.`, 
 });
 
 const generateWorldBuildingDetailsFlow = ai.defineFlow(
   {
     name: 'generateWorldBuildingDetailsFlow',
     inputSchema: GenerateWorldBuildingDetailsInputSchema,
-    outputSchema: z.object({ worldDetails: z.string() }),
+    outputSchema: z.string(),
     stream: true,
   },
   async (input, streamingCallback) => {
     const {stream} = ai.generateStream({
         prompt: (await prompt.render({input})).prompt,
         output: {
-          schema: z.object({ worldDetails: z.string() })
+          schema: z.string()
         }
       });
 
-    let result = { worldDetails: '' };
+    let result = "";
     for await (const chunk of stream) {
-      if (chunk.worldDetails) {
-        result.worldDetails += chunk.worldDetails;
-        streamingCallback(chunk);
-      }
+      result += chunk;
+      streamingCallback(chunk);
     }
     return result;
   }
