@@ -75,7 +75,7 @@ export default function WorldGeneratorPage() {
 
   const sendToAligner = () => {
     if (!generatedText) return;
-    localStorage.setItem('kemet-aligner-text', generatedText);
+    localStorage.setItem('canon-forge-aligner-text', generatedText);
     router.push('/align');
   };
 

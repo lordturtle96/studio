@@ -24,7 +24,7 @@ const PersonIcon = () => (
 );
 
 const ScrollIcon = () => (
-    <svg className="h-6 w-6" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <svg className="h-6 w-6" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" fill="currentColor">
         <defs>
             <linearGradient id="scrollGrad" x1="0%" y1="0%" x2="100%" y2="0%">
                 <stop offset="0%" style={{stopColor:"#f4e4bc", stopOpacity:1}} />
@@ -100,7 +100,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <Link href="/character" className="flex items-center gap-2 group-data-[collapsible=icon]:justify-center">
             <Wand className="size-8 text-primary group-data-[collapsible=icon]:size-6 transition-all" />
             <span className="font-bold text-lg font-headline group-data-[collapsible=icon]:hidden">
-              Kemet
+              CanonForge
             </span>
           </Link>
         </SidebarHeader>
