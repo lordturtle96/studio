@@ -39,8 +39,9 @@ export default function CharacterGeneratorPage() {
     setIsLoading(true);
     setGeneratedText('');
     try {
-      const result = await generateCharacterConcept(values);
-      setGeneratedText(result);
+      await generateCharacterConcept(values, (chunk) => {
+        setGeneratedText(prev => prev + chunk);
+      });
     } catch (error) {
       console.error('Generation failed:', error);
       toast({
