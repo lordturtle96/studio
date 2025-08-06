@@ -44,7 +44,7 @@ export default function Home() {
       </main>
 
       <footer className="container mx-auto px-4 py-6 text-center text-muted-foreground">
-        <p>&copy; {year || new Date().getFullYear()} Kemet. All rights reserved.</p>
+        <p>&copy; {year ? year : new Date().getFullYear()} Kemet. All rights reserved.</p>
       </footer>
     </div>
   );
