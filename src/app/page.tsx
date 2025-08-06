@@ -6,7 +6,7 @@ import { Sparkles, Wand, ScrollText, Globe, Users } from 'lucide-react';
 import { useState, useEffect } from 'react';
 
 export default function Home() {
-  const [year, setYear] = useState(new Date().getFullYear());
+  const [year, setYear] = useState<number | null>(null);
 
   useEffect(() => {
     setYear(new Date().getFullYear());
@@ -44,7 +44,7 @@ export default function Home() {
       </main>
 
       <footer className="container mx-auto px-4 py-6 text-center text-muted-foreground">
-        <p>&copy; {year} Kemet. All rights reserved.</p>
+        <p>&copy; {year || new Date().getFullYear()} Kemet. All rights reserved.</p>
       </footer>
     </div>
   );
