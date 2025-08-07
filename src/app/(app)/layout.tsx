@@ -16,14 +16,14 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <Link href="/character" className="flex items-center gap-2 group-data-[collapsible=icon]:justify-center">
             <Wand className="size-8 text-primary group-data-[collapsible=icon]:size-6 transition-all" />
             <span className="font-bold text-lg font-headline group-data-[collapsible=icon]:hidden">
-              CanonForge
+              Kemet
             </span>
           </Link>
         </SidebarHeader>
 
         <SidebarMenu className="flex-1 p-2">
             <SidebarMenuItem>
-              <SidebarMenuButton asChild tooltip="Editorial Assistant" isActive={pathname.startsWith('/character')}>
+              <SidebarMenuButton asChild tooltip="Thoth Interface" isActive={pathname.startsWith('/character')}>
                 <Link href="/character">
                   <Wand />
                   <span>Editor</span>
@@ -46,7 +46,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             </div>
             <div className="flex-1">
               <h1 className="font-semibold text-lg font-headline">
-                Editorial Assistant
+                Thoth Interface
               </h1>
             </div>
         </header>

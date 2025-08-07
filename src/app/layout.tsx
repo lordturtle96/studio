@@ -3,8 +3,8 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 
 export const metadata: Metadata = {
-  title: 'CanonForge',
-  description: 'AI-powered generator for character concepts, plot outlines, and world-building details.',
+  title: 'Kemet',
+  description: 'Thoth Interface: AI-powered assistant for literature.',
 };
 
 export default function RootLayout({
