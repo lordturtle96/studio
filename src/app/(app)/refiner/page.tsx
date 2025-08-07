@@ -12,7 +12,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Textarea } from '@/components/ui/textarea';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Wand, Loader2, Download, Copy, Sparkles, BookCheck } from 'lucide-react';
+import { Wand, Loader2, Download, Copy, Sparkles, BookCheck, Plus, Replace } from 'lucide-react';
 
 const refinerFormSchema = z.object({
   document: z.string().min(1, 'Document cannot be empty.'),
@@ -22,6 +22,7 @@ const refinerFormSchema = z.object({
 export default function RefinerPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [generatedText, setGeneratedText] = useState('');
+  const [pastedContent, setPastedContent] = useState('');
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof refinerFormSchema>>({
@@ -67,6 +68,26 @@ export default function RefinerPage() {
       toast({ title: 'Copied to clipboard!' });
     });
   };
+
+  const addToPrimaryDocument = () => {
+    if (!pastedContent.trim()) {
+      toast({ title: 'Paste-bin is empty.', description: 'There is no content to add.', variant: 'destructive' });
+      return;
+    }
+    const currentDocument = form.getValues('document');
+    const newDocument = currentDocument ? `${currentDocument}\n\n${pastedContent}` : pastedContent;
+    form.setValue('document', newDocument, { shouldValidate: true });
+    toast({ title: 'Content Added', description: 'Pasted content has been added to the main document.' });
+  };
+
+  const replaceMainDocument = () => {
+    if (!pastedContent.trim()) {
+      toast({ title: 'Paste-bin is empty.', description: 'There is no content to replace the main document with.', variant: 'destructive' });
+      return;
+    }
+    form.setValue('document', pastedContent, { shouldValidate: true });
+    toast({ title: 'Content Replaced', description: 'Main document has been replaced with the pasted content.' });
+  };
   
   const ResultEmptyState = () => (
     <div className="flex flex-col items-center justify-center h-full text-center text-muted-foreground p-4">
@@ -95,6 +116,21 @@ export default function RefinerPage() {
                   <FormMessage />
                 </FormItem>
               )} />
+               <div className="space-y-2">
+                <Label htmlFor="documentPaster">📋 Paste Multiple Documents</Label>
+                <Textarea
+                  id="documentPaster"
+                  placeholder="Paste content from Word docs, PDFs, emails, web pages, etc.
+You can paste multiple documents here - just add a line like '=== Document Name ===' between each one."
+                  className="min-h-[150px] font-mono text-xs bg-muted/20"
+                  value={pastedContent}
+                  onChange={(e) => setPastedContent(e.target.value)}
+                />
+              </div>
+              <div className="flex gap-2">
+                <Button type="button" variant="secondary" className="flex-1" onClick={addToPrimaryDocument}><Plus /> Add to Document</Button>
+                <Button type="button" variant="secondary" className="flex-1" onClick={replaceMainDocument}><Replace /> Replace Document</Button>
+              </div>
               <FormField control={form.control} name="instructions" render={({ field }) => (
                 <FormItem>
                   <FormLabel>Refinement Instructions</FormLabel>
@@ -138,3 +174,5 @@ export default function RefinerPage() {
     </Form>
   );
 }
+
+    
