@@ -102,7 +102,7 @@ export default function EditorialAssistantPage() {
     const blob = new Blob([`${title}\n${'='.repeat(title.length)}\n\n${documentText}`], { type: 'text/plain' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
-    a.href = url;
+a.href = url;
     a.download = `${title.replace(/[^a-z0-9]/gi, '_')}.txt`;
     document.body.appendChild(a);
     a.click();
