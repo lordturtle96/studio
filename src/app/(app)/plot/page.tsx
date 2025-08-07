@@ -74,10 +74,10 @@ export default function PlotGeneratorPage() {
     });
   };
 
-  const sendToAligner = () => {
+  const sendToTuner = () => {
     if (!generatedText) return;
     localStorage.setItem('canon-forge-aligner-text', generatedText);
-    router.push('/align');
+    router.push('/tuner');
   };
 
   const ResultEmptyState = () => (
@@ -160,7 +160,7 @@ export default function PlotGeneratorPage() {
         <CardFooter className="justify-end gap-2">
             <Button variant="outline" size="sm" onClick={copyText} disabled={!generatedText}><Copy className="mr-2 h-4 w-4" /> Copy</Button>
             <Button variant="outline" size="sm" onClick={downloadText} disabled={!generatedText}><Download className="mr-2 h-4 w-4" /> Download</Button>
-            <Button size="sm" onClick={sendToAligner} disabled={!generatedText}><Wand className="mr-2 h-4 w-4" /> Align</Button>
+            <Button size="sm" onClick={sendToTuner} disabled={!generatedText}><Wand className="mr-2 h-4 w-4" /> Tune</Button>
         </CardFooter>
       </Card>
     </div>

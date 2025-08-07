@@ -3,7 +3,7 @@
 import { usePathname } from 'next/navigation';
 import { SidebarProvider, Sidebar, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarHeader, SidebarFooter, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
-import { Wand, Gem } from "lucide-react";
+import { Wand, Gem, BookCheck } from "lucide-react";
 import Link from 'next/link';
 
 const PersonIcon = () => (
@@ -90,7 +90,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     { href: "/character", icon: <PersonIcon />, label: "Character Concept", tooltip: "Character Concept" },
     { href: "/plot", icon: <ScrollIcon />, label: "Plot Outline", tooltip: "Plot Outline" },
     { href: "/world", icon: <CityIcon />, label: "World Building", tooltip: "World Building" },
-    { href: "/align", icon: <FeatherIcon />, label: "LLM Aligner", tooltip: "LLM Aligner" },
+    { href: "/refiner", icon: <BookCheck />, label: "Document Refiner", tooltip: "Document Refiner" },
+    { href: "/tuner", icon: <FeatherIcon />, label: "AI Tuner", tooltip: "AI Tuner" },
   ];
 
   return (

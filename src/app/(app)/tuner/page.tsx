@@ -14,19 +14,19 @@ import { Textarea } from '@/components/ui/textarea';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Wand, Loader2, Download, Copy, Sparkles } from 'lucide-react';
 
-const alignFormSchema = z.object({
+const tunerFormSchema = z.object({
   initialOutput: z.string().min(1, 'Initial output cannot be empty.'),
   feedback: z.string().min(1, 'Feedback is required to refine the output.'),
   guidance: z.string().optional(),
 });
 
-export default function AlignerPage() {
+export default function TunerPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [generatedText, setGeneratedText] = useState('');
   const { toast } = useToast();
 
-  const form = useForm<z.infer<typeof alignFormSchema>>({
-    resolver: zodResolver(alignFormSchema),
+  const form = useForm<z.infer<typeof tunerFormSchema>>({
+    resolver: zodResolver(tunerFormSchema),
     defaultValues: { initialOutput: '', feedback: '', guidance: '' },
   });
 
@@ -34,10 +34,12 @@ export default function AlignerPage() {
     const textToAlign = localStorage.getItem('canon-forge-aligner-text');
     if (textToAlign) {
       form.setValue('initialOutput', textToAlign);
+      // Optional: clear the item after use
+      // localStorage.removeItem('canon-forge-aligner-text');
     }
   }, [form]);
 
-  async function onSubmit(values: z.infer<typeof alignFormSchema>) {
+  async function onSubmit(values: z.infer<typeof tunerFormSchema>) {
     setIsLoading(true);
     setGeneratedText('');
     try {
@@ -45,10 +47,10 @@ export default function AlignerPage() {
         setGeneratedText(prev => prev + chunk);
       });
     } catch (error) {
-      console.error('Alignment failed:', error);
+      console.error('Tuning failed:', error);
       toast({
         title: 'Error',
-        description: 'Failed to align content. Please try again.',
+        description: 'Failed to tune content. Please try again.',
         variant: 'destructive',
       });
     } finally {
@@ -62,7 +64,7 @@ export default function AlignerPage() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'refined_output.txt';
+    a.download = 'tuned_output.txt';
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -79,8 +81,8 @@ export default function AlignerPage() {
   const ResultEmptyState = () => (
     <div className="flex flex-col items-center justify-center h-full text-center text-muted-foreground p-4">
       <Sparkles className="h-12 w-12 mb-4 text-primary/50" />
-      <p className="font-medium">Refined Result</p>
-      <p className="text-sm">Your aligned and refined content will appear here.</p>
+      <p className="font-medium">Tuned Result</p>
+      <p className="text-sm">Your tuned and refined content will appear here.</p>
     </div>
   );
 
@@ -90,15 +92,15 @@ export default function AlignerPage() {
         <div className="flex flex-col gap-6">
           <Card>
             <CardHeader>
-              <CardTitle className="font-headline text-2xl">Refine Output</CardTitle>
-              <CardDescription>Provide feedback to align the initial text with your vision.</CardDescription>
+              <CardTitle className="font-headline text-2xl">AI Tuner</CardTitle>
+              <CardDescription>Provide feedback to tune the AI's output with your vision.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <FormField control={form.control} name="initialOutput" render={({ field }) => (
                 <FormItem>
                   <FormLabel>Initial Output</FormLabel>
                   <FormControl>
-                    <Textarea readOnly className="resize-none h-32 bg-muted/20" {...field} />
+                    <Textarea placeholder="Paste content from another generator here..." className="resize-none h-32 bg-muted/20" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -125,7 +127,7 @@ export default function AlignerPage() {
             <CardFooter>
               <Button type="submit" disabled={isLoading} className="w-full">
                 {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Wand className="mr-2 h-4 w-4" />}
-                Refine
+                Tune
               </Button>
             </CardFooter>
           </Card>
@@ -133,7 +135,7 @@ export default function AlignerPage() {
 
         <Card className="flex flex-col">
           <CardHeader>
-            <CardTitle className="font-headline">Refined Result</CardTitle>
+            <CardTitle className="font-headline">Tuned Result</CardTitle>
           </CardHeader>
           <CardContent className="flex-1 flex flex-col min-h-0">
             <ScrollArea className="flex-1 rounded-md border p-4 bg-muted/20 whitespace-pre-wrap font-mono text-sm min-h-[300px] has-[[data-state=empty]]:flex has-[[data-state=empty]]:items-center has-[[data-state=empty]]:justify-center">
