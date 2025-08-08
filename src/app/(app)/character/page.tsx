@@ -209,8 +209,8 @@ a.href = url;
             ) : suggestions.length > 0 ? (
               <div className="space-y-4">
                 {suggestions.map((suggestion, index) => (
-                   <div key={index} className={`p-4 rounded-lg border-l-4 ${suggestion.priority === 'important' ? 'border-destructive/70 bg-destructive/10' : 'border-primary/70 bg-primary/10'}`}>
-                       <p className="font-bold text-sm mb-1">{suggestion.type}</p>
+                   <div key={index} className={`p-4 rounded-lg bg-card-foreground/5`}>
+                       <p className="font-bold text-sm mb-1 text-primary">{suggestion.type}</p>
                        <p className="text-sm text-foreground/80">{suggestion.text}</p>
                    </div>
                 ))}
