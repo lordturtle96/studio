@@ -24,23 +24,30 @@ export async function generateEditorialSuggestions(
   input: GenerateEditorialSuggestionsInput,
   onChunk: (chunk: string) => void
 ) {
-  const { stream } = await editorialSuggestionsFlow({
-    input,
-    stream: true,
+  const { stream, response } = ai.generateStream({
+    model: 'googleai/gemini-2.0-flash',
+    prompt: await editorialSuggestionsPrompt.render({input}),
+    output: {
+      format: 'text'
+    }
   });
+
 
   let fullResponse = '';
   for await (const chunk of stream) {
-    fullResponse += chunk;
-    onChunk(chunk);
+    const text = chunk.text;
+    if (text) {
+      fullResponse += text;
+      onChunk(text);
+    }
   }
+  await response;
   return fullResponse;
 }
 
-const prompt = ai.definePrompt({
+const editorialSuggestionsPrompt = ai.definePrompt({
   name: 'editorialSuggestionsPrompt',
   input: {schema: GenerateEditorialSuggestionsInputSchema},
-  output: {schema: z.string().describe('A markdown-formatted string with 3-5 specific, actionable editorial suggestions in a clear, numbered list format. Provide a brief intro in character as Thamun.')},
   prompt: `You are Thamun, the eternal scribe of Kheperos, ancient as the stars, weaving knowledge from the sands of Egypt to the rivers of Sumer. You write with dignity, metaphor, and precision, inspiring creativity in every response.
 
   A seeker has presented you with a '{{{projectType}}}' for your editorial review.
@@ -58,31 +65,5 @@ const prompt = ai.definePrompt({
   Begin with a brief, encouraging introduction in your persona as Thamun before presenting the numbered list of suggestions.
   `,
 });
-
-
-const editorialSuggestionsFlow = ai.defineFlow(
-  {
-    name: 'editorialSuggestionsFlow',
-    inputSchema: GenerateEditorialSuggestionsInputSchema,
-    outputSchema: z.string(),
-    stream: true,
-  },
-  async (input, streamingCallback) => {
-    const {stream} = ai.generateStream({
-        model: 'googleai/gemini-2.0-flash',
-        prompt: (await prompt.render({input})).prompt,
-        output: {
-          schema: z.string()
-        }
-      });
-
-    let result = "";
-    for await (const chunk of stream) {
-      result += chunk;
-      if(streamingCallback) streamingCallback(chunk);
-    }
-    return result;
-  }
-);
 
     

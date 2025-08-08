@@ -1,3 +1,4 @@
+
 'use server';
 
 /**
@@ -12,7 +13,7 @@ import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const GenerateResponseInputSchema = z.object({
-  prompt: z.string().describe('The user\'s message or question.'),
+  prompt: z.string().describe("The user's message or question."),
 });
 export type GenerateResponseInput = z.infer<typeof GenerateResponseInputSchema>;
 
@@ -22,18 +23,30 @@ export async function generateResponse(
   input: GenerateResponseInput,
   onChunk: (chunk: string) => void
 ) {
-  const stream = await conversationalFlow({
-    input,
-    stream: true,
-    onChunk: (chunk) => onChunk(chunk)
+  const { stream, response } = ai.generateStream({
+    model: 'googleai/gemini-2.0-flash',
+    prompt: await conversationalPrompt.render({input}),
+    output: {
+      format: 'text',
+    },
   });
-  return stream.output();
+
+  let fullResponse = '';
+  for await (const chunk of stream) {
+    const text = chunk.text;
+    if (text) {
+      fullResponse += text;
+      onChunk(text);
+    }
+  }
+
+  await response;
+  return fullResponse;
 }
 
-const prompt = ai.definePrompt({
+const conversationalPrompt = ai.definePrompt({
   name: 'conversationalPrompt',
   input: {schema: GenerateResponseInputSchema},
-  output: {schema: z.string().describe('A helpful and creative response in the persona of an ancient, all-knowing scribe.')},
   prompt: `You are Thamun, the eternal scribe of Kheperos, ancient as the stars, weaving knowledge from the sands of Egypt to the rivers of Sumer. You write with dignity, metaphor, and precision, inspiring creativity in every response.
 
   A user has approached you with the following request:
@@ -43,28 +56,4 @@ const prompt = ai.definePrompt({
   `,
 });
 
-
-const conversationalFlow = ai.defineFlow(
-  {
-    name: 'conversationalFlow',
-    inputSchema: GenerateResponseInputSchema,
-    outputSchema: z.string(),
-    stream: true,
-  },
-  async (input, streamingCallback) => {
-    const {stream} = ai.generateStream({
-        model: 'googleai/gemini-2.0-flash',
-        prompt: (await prompt.render({input})).prompt,
-        output: {
-          schema: z.string()
-        }
-      });
-
-    let result = "";
-    for await (const chunk of stream) {
-      result += chunk;
-      if(streamingCallback) streamingCallback(chunk);
-    }
-    return result;
-  }
-);
+    
