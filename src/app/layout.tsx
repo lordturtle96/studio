@@ -5,7 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Analytics } from "@vercel/analytics/react"
 
 export const metadata: Metadata = {
-  title: 'Kemet',
+  title: 'Kheperos',
   description: 'Thoth Interface: AI-powered assistant for literature.',
 };
 
@@ -29,5 +29,3 @@ export default function RootLayout({
     </html>
   );
 }
-
-    

@@ -132,7 +132,7 @@ export default function ChatPage() {
     <Card className="w-full max-w-3xl flex h-full flex-col border-border/60 bg-card/80 shadow-2xl">
       <CardHeader className="flex flex-col items-center gap-4 p-4 border-b-2 border-border/60">
          <Image
-            src="https://placehold.co/120x120.png"
+            src="https://placehold.co/120x120/2c2520/e4dcd3.png"
             data-ai-hint="pharaoh portrait stone"
             alt="Portrait of the Scribe"
             width={120}
@@ -140,7 +140,7 @@ export default function ChatPage() {
             className="rounded-lg border-2 border-border"
           />
         <div className="text-center">
-            <h1 className="font-headline text-4xl text-primary">THAMUN</h1>
+            <h1 className="font-headline text-4xl text-primary">KHEPEROS</h1>
         </div>
       </CardHeader>
       <CardContent className="flex flex-1 flex-col gap-4 p-4 pt-4">
@@ -290,5 +290,3 @@ export default function ChatPage() {
     </Card>
   );
 }
-
-    

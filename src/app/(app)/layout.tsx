@@ -11,7 +11,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
          <Link href="/character" className="flex items-center gap-3">
             <ThothIcon className="size-10 text-primary" />
             <span className="font-headline text-3xl font-bold text-primary">
-              Kemet
+              Kheperos
             </span>
           </Link>
        </header>
@@ -21,5 +21,3 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     </div>
   );
 }
-
-    
