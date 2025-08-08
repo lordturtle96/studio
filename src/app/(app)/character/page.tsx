@@ -8,12 +8,12 @@ import Image from 'next/image';
 
 import { generateResponse } from '@/ai/flows/generate-response';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardFooter } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormMessage } from '@/components/ui/form';
 import { Textarea } from '@/components/ui/textarea';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Send } from 'lucide-react';
+import { Loader2, Send, Settings, FileText } from 'lucide-react';
 
 const chatSchema = z.object({
   prompt: z.string().min(1, 'Please enter a message.'),
@@ -75,52 +75,43 @@ export default function ChatPage() {
   }
 
   return (
-    <Card className="flex h-[calc(100vh-5rem)] w-full flex-col border-border/60 bg-card/80 shadow-2xl">
-      <CardHeader className="flex flex-row items-center gap-4 p-4">
+    <Card className="w-full max-w-3xl flex h-full flex-col border-border/60 bg-card/80 shadow-2xl">
+      <CardHeader className="flex flex-col items-center gap-4 p-4 border-b-2 border-border/60">
          <Image
-            src="https://placehold.co/100x100.png"
-            data-ai-hint="ancient goddess"
-            alt="Portrait of Kheperos"
-            width={80}
-            height={80}
-            className="rounded-full border-2 border-border"
+            src="https://placehold.co/600x400.png"
+            data-ai-hint="pharaoh portrait stone"
+            alt="Portrait of the Scribe"
+            width={120}
+            height={120}
+            className="rounded-lg border-2 border-border"
           />
-        <div>
-            <h1 className="font-headline text-3xl text-primary">KHEPEROS</h1>
-            <p className="text-sm text-muted-foreground">Conversing with Thamun, the Eternal Scribe</p>
+        <div className="text-center">
+            <h1 className="font-headline text-4xl text-primary">THAMUN</h1>
         </div>
       </CardHeader>
-      <CardContent className="flex flex-1 flex-col gap-4 p-4 pt-0">
-        <ScrollArea className="flex-1 rounded-md border border-border/60 bg-background/50 p-4">
+      <CardContent className="flex flex-1 flex-col gap-4 p-4 pt-4">
+        <ScrollArea className="flex-1 rounded-md bg-background/50 p-4 min-h-[400px]">
           <div className="space-y-6">
             {messages.map((message, index) => (
               <div
                 key={index}
-                className={`flex gap-3 ${
+                className={`flex gap-3 text-base ${
                   message.role === 'user' ? 'justify-end' : ''
                 }`}
               >
-                {message.role === 'model' && (
-                  <div className="h-8 w-8 shrink-0 rounded-full bg-primary/20 text-primary flex items-center justify-center font-bold font-headline text-lg">
-                    T
-                  </div>
-                )}
                 <div
-                  className={`max-w-prose rounded-lg p-3 ${
+                  className={`max-w-prose rounded-lg p-3 font-body whitespace-pre-wrap ${
                     message.role === 'user'
                       ? 'bg-primary/90 text-primary-foreground'
                       : 'bg-secondary'
                   }`}
                 >
-                  <p className="font-body text-base whitespace-pre-wrap">{message.text}</p>
+                  <p>{message.text}</p>
                 </div>
               </div>
             ))}
             {isLoading && messages[messages.length-1]?.role !== 'model' && (
               <div className="flex gap-3">
-                 <div className="h-8 w-8 shrink-0 rounded-full bg-primary/20 text-primary flex items-center justify-center font-bold font-headline text-lg">
-                    T
-                  </div>
                 <div className="bg-secondary rounded-lg p-3 flex items-center">
                   <Loader2 className="h-5 w-5 animate-spin text-primary" />
                 </div>
@@ -131,7 +122,7 @@ export default function ChatPage() {
         <Form {...form}>
           <form
             onSubmit={form.handleSubmit(onSubmit)}
-            className="flex items-start gap-4"
+            className="flex items-center gap-2"
           >
             <FormField
               control={form.control}
@@ -140,9 +131,9 @@ export default function ChatPage() {
                 <FormItem className="flex-1">
                   <FormControl>
                     <Textarea
-                      placeholder="Type a message..."
+                      placeholder="Message Thamun..."
                       className="min-h-0 resize-none border-border/60 bg-secondary focus-visible:ring-primary"
-                      rows={2}
+                      rows={1}
                       {...field}
                       onKeyDown={(e) => {
                         if (e.key === 'Enter' && !e.shiftKey) {
@@ -158,8 +149,8 @@ export default function ChatPage() {
             />
             <Button
               type="submit"
-              size="lg"
-              className="h-full"
+              size="icon"
+              className="h-10 w-10"
               disabled={isLoading}
             >
               {isLoading ? (
@@ -172,6 +163,14 @@ export default function ChatPage() {
           </form>
         </Form>
       </CardContent>
+       <CardFooter className="flex justify-center items-center p-4 border-t-2 border-border/60 gap-4">
+          <Button variant="outline" size="icon" aria-label="Files">
+              <FileText className="h-5 w-5"/>
+          </Button>
+          <Button variant="outline" size="icon" aria-label="Settings">
+              <Settings className="h-5 w-5"/>
+          </Button>
+       </CardFooter>
     </Card>
   );
 }
