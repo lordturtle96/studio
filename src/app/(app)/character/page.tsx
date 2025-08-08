@@ -1,22 +1,32 @@
+
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import Image from 'next/image';
+import Markdown from 'react-markdown';
 
 import { generateResponse } from '@/ai/flows/generate-response';
+import { generateEditorialSuggestions } from '@/ai/flows/generate-editorial-suggestions';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardFooter } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormMessage } from '@/components/ui/form';
 import { Textarea } from '@/components/ui/textarea';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Send, Settings, FileText } from 'lucide-react';
+import { Loader2, Send, Settings, FileText, Wand2 } from 'lucide-react';
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 const chatSchema = z.object({
   prompt: z.string().min(1, 'Please enter a message.'),
+});
+
+const editorialSchema = z.object({
+    projectType: z.string(),
+    documentText: z.string().min(1, 'Please enter some content to analyze.'),
 });
 
 type Message = {
@@ -26,10 +36,12 @@ type Message = {
 
 export default function ChatPage() {
   const [isLoading, setIsLoading] = useState(false);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [sheetOpen, setSheetOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([
     {
       role: 'model',
-      text: 'Hark, seeker of knowledge. I am Thamun, the eternal scribe. How may I assist you on your creative quest?',
+      text: 'Hark, seeker of knowledge. I am Thamun, the eternal scribe. How may I assist you on your creative quest? Or, present your writings through the "Files" panel for my editorial review.',
     },
   ]);
 
@@ -39,6 +51,14 @@ export default function ChatPage() {
     resolver: zodResolver(chatSchema),
     defaultValues: {
       prompt: '',
+    },
+  });
+  
+  const editorialForm = useForm<z.infer<typeof editorialSchema>>({
+    resolver: zodResolver(editorialSchema),
+    defaultValues: {
+        projectType: 'book',
+        documentText: '',
     },
   });
 
@@ -74,11 +94,45 @@ export default function ChatPage() {
     }
   }
 
+  async function onAnalyzeSubmit(values: z.infer<typeof editorialSchema>) {
+    setSheetOpen(false);
+    const userMessage: Message = { role: 'user', text: `(Submitted for analysis: ${values.projectType})` };
+    setMessages((prev) => [...prev, userMessage]);
+    setIsAnalyzing(true);
+
+    try {
+      let fullResponse = '';
+      const modelMessage: Message = { role: 'model', text: '' };
+      setMessages((prev) => [...prev, modelMessage]);
+
+      await generateEditorialSuggestions(values, (chunk) => {
+        fullResponse += chunk;
+        setMessages((prev) =>
+          prev.map((msg, i) =>
+            i === prev.length - 1 ? { ...msg, text: fullResponse } : msg
+          )
+        );
+      });
+    } catch (error) {
+      console.error('Analysis failed:', error);
+      toast({
+        title: 'Error',
+        description: 'Failed to analyze the document. Please try again.',
+        variant: 'destructive',
+      });
+      setMessages((prev) => prev.slice(0, -1));
+    } finally {
+      setIsAnalyzing(false);
+      editorialForm.reset();
+    }
+  }
+
+
   return (
     <Card className="w-full max-w-3xl flex h-full flex-col border-border/60 bg-card/80 shadow-2xl">
       <CardHeader className="flex flex-col items-center gap-4 p-4 border-b-2 border-border/60">
          <Image
-            src="https://placehold.co/600x400.png"
+            src="https://placehold.co/120x120.png"
             data-ai-hint="pharaoh portrait stone"
             alt="Portrait of the Scribe"
             width={120}
@@ -100,20 +154,21 @@ export default function ChatPage() {
                 }`}
               >
                 <div
-                  className={`max-w-prose rounded-lg p-3 font-body whitespace-pre-wrap ${
+                  className={`max-w-prose rounded-lg p-3 font-body prose prose-invert prose-p:my-0 prose-headings:my-2 ${
                     message.role === 'user'
                       ? 'bg-primary/90 text-primary-foreground'
                       : 'bg-secondary'
                   }`}
                 >
-                  <p>{message.text}</p>
+                  <Markdown>{message.text}</Markdown>
                 </div>
               </div>
             ))}
-            {isLoading && messages[messages.length-1]?.role !== 'model' && (
+            {(isLoading || isAnalyzing) && (
               <div className="flex gap-3">
-                <div className="bg-secondary rounded-lg p-3 flex items-center">
+                <div className="bg-secondary rounded-lg p-3 flex items-center gap-2">
                   <Loader2 className="h-5 w-5 animate-spin text-primary" />
+                  <p>{isAnalyzing ? 'Analyzing your text...' : 'Thinking...'}</p>
                 </div>
               </div>
             )}
@@ -151,7 +206,7 @@ export default function ChatPage() {
               type="submit"
               size="icon"
               className="h-10 w-10"
-              disabled={isLoading}
+              disabled={isLoading || isAnalyzing}
             >
               {isLoading ? (
                 <Loader2 className="h-5 w-5 animate-spin" />
@@ -164,9 +219,70 @@ export default function ChatPage() {
         </Form>
       </CardContent>
        <CardFooter className="flex justify-center items-center p-4 border-t-2 border-border/60 gap-4">
-          <Button variant="outline" size="icon" aria-label="Files">
-              <FileText className="h-5 w-5"/>
-          </Button>
+            <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
+                <SheetTrigger asChild>
+                    <Button variant="outline" size="icon" aria-label="Files">
+                        <FileText className="h-5 w-5"/>
+                    </Button>
+                </SheetTrigger>
+                <SheetContent side="left" className="w-full sm:w-3/4 md:w-1/2 lg:w-1/3 bg-background border-border/60">
+                    <SheetHeader>
+                        <SheetTitle className="font-headline text-primary text-2xl">Editorial Review</SheetTitle>
+                        <SheetDescription>
+                            Present your writings for analysis. I shall review them and offer my wisdom.
+                        </SheetDescription>
+                    </SheetHeader>
+                    <div className="py-4">
+                        <Form {...editorialForm}>
+                            <form onSubmit={editorialForm.handleSubmit(onAnalyzeSubmit)} className="space-y-6">
+                               <FormField
+                                  control={editorialForm.control}
+                                  name="projectType"
+                                  render={({ field }) => (
+                                    <FormItem>
+                                       <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                           <FormControl>
+                                               <SelectTrigger className="bg-secondary border-border/60 focus:ring-primary">
+                                                   <SelectValue placeholder="Select a project type..." />
+                                               </SelectTrigger>
+                                           </FormControl>
+                                           <SelectContent className="bg-secondary border-border/60">
+                                               <SelectItem value="book">Book</SelectItem>
+                                               <SelectItem value="research-paper">Research Paper</SelectItem>
+                                               <SelectItem value="blog-post">Blog Post</SelectItem>
+                                               <SelectItem value="dnd-campaign">D&D Campaign</SelectItem>
+                                               <SelectItem value="screenplay">Screenplay</SelectItem>
+                                           </SelectContent>
+                                       </Select>
+                                       <FormMessage />
+                                    </FormItem>
+                                  )}
+                                />
+                                <FormField
+                                    control={editorialForm.control}
+                                    name="documentText"
+                                    render={({ field }) => (
+                                        <FormItem>
+                                            <FormControl>
+                                                <Textarea 
+                                                    placeholder="Paste your document here for analysis..." 
+                                                    className="min-h-[400px] bg-secondary border-border/60 focus-visible:ring-primary"
+                                                    {...field} 
+                                                />
+                                            </FormControl>
+                                            <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+                                <Button type="submit" className="w-full" disabled={isAnalyzing}>
+                                    {isAnalyzing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Wand2 className="mr-2 h-4 w-4" />}
+                                    Analyze with AI
+                                </Button>
+                            </form>
+                        </Form>
+                    </div>
+                </SheetContent>
+            </Sheet>
           <Button variant="outline" size="icon" aria-label="Settings">
               <Settings className="h-5 w-5"/>
           </Button>
@@ -174,3 +290,5 @@ export default function ChatPage() {
     </Card>
   );
 }
+
+    

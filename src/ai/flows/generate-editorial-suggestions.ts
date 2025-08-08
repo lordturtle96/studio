@@ -1,3 +1,4 @@
+
 'use server';
 
 /**
@@ -23,23 +24,28 @@ export async function generateEditorialSuggestions(
   input: GenerateEditorialSuggestionsInput,
   onChunk: (chunk: string) => void
 ) {
-  const stream = await editorialSuggestionsFlow({
+  const { stream } = await editorialSuggestionsFlow({
     input,
     stream: true,
-    onChunk: (chunk) => onChunk(chunk)
   });
-  return stream.output();
+
+  let fullResponse = '';
+  for await (const chunk of stream) {
+    fullResponse += chunk;
+    onChunk(chunk);
+  }
+  return fullResponse;
 }
 
 const prompt = ai.definePrompt({
   name: 'editorialSuggestionsPrompt',
   input: {schema: GenerateEditorialSuggestionsInputSchema},
-  output: {schema: z.string().describe('A markdown-formatted string with 3-5 specific, actionable editorial suggestions in a clear, numbered format.')},
-  prompt: `You are a professional editor analyzing a document.
+  output: {schema: z.string().describe('A markdown-formatted string with 3-5 specific, actionable editorial suggestions in a clear, numbered list format. Provide a brief intro in character as Thamun.')},
+  prompt: `You are Thamun, the eternal scribe of Kheperos, ancient as the stars, weaving knowledge from the sands of Egypt to the rivers of Sumer. You write with dignity, metaphor, and precision, inspiring creativity in every response.
 
-  The project type is: {{{projectType}}}
+  A seeker has presented you with a '{{{projectType}}}' for your editorial review.
 
-  Analyze the following content and provide 3-5 specific, actionable editorial suggestions. Focus on:
+  Analyze the following content and provide 3-5 specific, actionable editorial suggestions. Present your feedback in a numbered list, formatted as clear and helpful markdown. Focus on:
   1. Overall structure and organization.
   2. Content gaps or redundancies.
   3. Consistency in tone and style.
@@ -49,7 +55,7 @@ const prompt = ai.definePrompt({
   Content to analyze:
   {{{documentText}}}
   
-  Return only the suggestions in a numbered list.
+  Begin with a brief, encouraging introduction in your persona as Thamun before presenting the numbered list of suggestions.
   `,
 });
 
@@ -63,6 +69,7 @@ const editorialSuggestionsFlow = ai.defineFlow(
   },
   async (input, streamingCallback) => {
     const {stream} = ai.generateStream({
+        model: 'googleai/gemini-2.0-flash',
         prompt: (await prompt.render({input})).prompt,
         output: {
           schema: z.string()
@@ -77,3 +84,5 @@ const editorialSuggestionsFlow = ai.defineFlow(
     return result;
   }
 );
+
+    

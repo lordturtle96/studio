@@ -1,9 +1,11 @@
+
 "use client";
 
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { Sparkles, Wand, ScrollText, Globe, Users } from 'lucide-react';
+import { Wand2, ScrollText, BookOpen, BrainCircuit } from 'lucide-react';
 import { useState, useEffect } from 'react';
+import { ThothIcon } from '@/components/ui/thoth-icon';
 
 export default function Home() {
   const [year, setYear] = useState<number | null>(null);
@@ -15,31 +17,29 @@ export default function Home() {
   return (
     <div className="flex flex-col min-h-screen bg-background text-foreground">
       <header className="container mx-auto px-4 py-6 flex justify-between items-center">
-        <div className="flex items-center gap-2">
-          <Wand className="h-8 w-8 text-primary" />
-          <h1 className="text-2xl font-bold font-headline">Kemet</h1>
+        <div className="flex items-center gap-3">
+          <ThothIcon className="size-8 text-primary" />
+          <h1 className="text-3xl font-bold font-headline">Kemet</h1>
         </div>
         <Button asChild>
-          <Link href="/character">Enter Thoth</Link>
+          <Link href="/character">Enter The Thoth Interface</Link>
         </Button>
       </header>
 
       <main className="flex-1 flex flex-col items-center justify-center text-center px-4 py-16">
         <div className="relative mb-8">
-          <Sparkles className="absolute -top-10 -left-10 h-16 w-16 text-accent opacity-30 animate-pulse" />
-          <Sparkles className="absolute -bottom-10 -right-10 h-16 w-16 text-primary opacity-30 animate-pulse delay-500" />
-          <h2 className="text-5xl md:text-7xl font-bold font-headline bg-clip-text text-transparent bg-gradient-to-r from-primary via-accent to-primary">
-            Craft Worlds with AI
+           <h2 className="text-5xl md:text-7xl font-bold font-headline bg-clip-text text-transparent bg-gradient-to-r from-primary via-accent to-primary">
+            Converse with the Scribe
           </h2>
         </div>
         <p className="max-w-2xl text-lg md:text-xl text-muted-foreground mb-12">
-          Your ultimate companion for creating rich, detailed worlds. From character concepts to sprawling plotlines, Kemet brings your imagination to life.
+         Your ultimate AI companion for creative and academic writing. From brainstorming to final revisions, Kemet's Thoth interface brings your imagination to life.
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8 max-w-4xl w-full">
-          <FeatureCard icon={<Users className="h-8 w-8" />} title="Characters" description="Generate unique characters with rich backstories and motivations." />
-          <FeatureCard icon={<ScrollText className="h-8 w-8" />} title="Plots" description="Weave intricate plot outlines with compelling arcs and twists." />
-          <FeatureCard icon={<Globe className="h-8 w-8" />} title="Worlds" description="Build entire universes with distinct cultures, geography, and history." />
-          <FeatureCard icon={<Wand className="h-8 w-8" />} title="Refine" description="Align AI generations to your unique creative vision with precision." />
+          <FeatureCard icon={<BrainCircuit className="h-8 w-8" />} title="Generate Ideas" description="Converse with Thamun to brainstorm new concepts and outlines." />
+          <FeatureCard icon={<ScrollText className="h-8 w-8" />} title="Editorial Review" description="Submit your drafts for detailed, AI-powered editorial suggestions." />
+          <FeatureCard icon={<BookOpen className="h-8 w-8" />} title="Explore History" description="Ask about ancient Egypt, Sumer, and the deep lore of history." />
+          <FeatureCard icon={<Wand2 className="h-8 w-8" />} title="Refine Your Work" description="Align AI generations to your unique creative vision with precision." />
         </div>
       </main>
 
@@ -59,3 +59,5 @@ const FeatureCard = ({ icon, title, description }: { icon: React.ReactNode; titl
     <p className="text-muted-foreground text-sm">{description}</p>
   </div>
 );
+
+    
