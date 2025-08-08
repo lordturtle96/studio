@@ -139,9 +139,6 @@ export default function ChatPage() {
             height={120}
             className="rounded-lg border-2 border-border"
           />
-        <div className="text-center">
-            <h1 className="font-headline text-4xl text-primary">KHEPEROS</h1>
-        </div>
       </CardHeader>
       <CardContent className="flex flex-1 flex-col gap-4 p-4 pt-4">
         <ScrollArea className="flex-1 rounded-md bg-background/50 p-4 min-h-[400px]">
