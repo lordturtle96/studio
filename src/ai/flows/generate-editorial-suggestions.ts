@@ -10,7 +10,6 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
-import { generateStream } from 'genkit/generate';
 
 const GenerateEditorialSuggestionsInputSchema = z.object({
   projectType: z.string().describe('The type of project being written (e.g., Book, Research Paper, Blog Post).'),
@@ -73,7 +72,7 @@ const editorialSuggestionsFlow = ai.defineFlow(
     let result = "";
     for await (const chunk of stream) {
       result += chunk;
-      streamingCallback(chunk);
+      if(streamingCallback) streamingCallback(chunk);
     }
     return result;
   }

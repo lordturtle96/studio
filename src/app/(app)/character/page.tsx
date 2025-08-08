@@ -1,238 +1,177 @@
 "use client";
 
-import { useState, useMemo, useEffect } from 'react';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import Image from 'next/image';
 
-import { generateEditorialSuggestions } from '@/ai/flows/generate-editorial-suggestions';
+import { generateResponse } from '@/ai/flows/generate-response';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { Form, FormControl, FormField, FormItem, FormMessage } from '@/components/ui/form';
 import { Textarea } from '@/components/ui/textarea';
-import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useToast } from '@/hooks/use-toast';
-import { Wand, Loader2, Download, Copy, Sparkles, BookOpen, BrainCircuit } from 'lucide-react';
+import { Loader2, Send } from 'lucide-react';
 
-const editorFormSchema = z.object({
-  projectType: z.string().min(1, 'Please select a project type.'),
-  projectTitle: z.string().optional(),
-  documentText: z.string(),
+const chatSchema = z.object({
+  prompt: z.string().min(1, 'Please enter a message.'),
 });
 
-type Suggestion = {
-  type: string;
-  priority: 'important' | 'enhancement';
+type Message = {
+  role: 'user' | 'model';
   text: string;
-}
+};
 
-export default function EditorialAssistantPage() {
+export default function ChatPage() {
   const [isLoading, setIsLoading] = useState(false);
-  const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
-  const [wordCount, setWordCount] = useState(0);
+  const [messages, setMessages] = useState<Message[]>([
+    {
+      role: 'model',
+      text: 'Hark, seeker of knowledge. I am Thamun, the eternal scribe. How may I assist you on your creative quest?',
+    },
+  ]);
 
   const { toast } = useToast();
 
-  const form = useForm<z.infer<typeof editorFormSchema>>({
-    resolver: zodResolver(editorFormSchema),
+  const form = useForm<z.infer<typeof chatSchema>>({
+    resolver: zodResolver(chatSchema),
     defaultValues: {
-      projectType: 'Book',
-      projectTitle: '',
-      documentText: '',
+      prompt: '',
     },
   });
 
-  const readingTime = useMemo(() => Math.ceil(wordCount / 200), [wordCount]);
-
-  useEffect(() => {
-    const subscription = form.watch((value, { name }) => {
-      if (name === 'documentText') {
-        const text = value.documentText || '';
-        const words = text.trim() ? text.trim().split(/\s+/).length : 0;
-        setWordCount(words);
-      }
-    });
-    return () => subscription.unsubscribe();
-  }, [form]);
-
-  async function onSubmit(values: z.infer<typeof editorFormSchema>) {
-    if (!values.documentText.trim()) {
-      toast({
-        title: 'Empty Document',
-        description: 'Please add some content to analyze.',
-        variant: 'destructive',
-      });
-      return;
-    }
-    
+  async function onSubmit(values: z.infer<typeof chatSchema>) {
+    const userMessage: Message = { role: 'user', text: values.prompt };
+    setMessages((prev) => [...prev, userMessage]);
     setIsLoading(true);
-    setSuggestions([]);
-    
+    form.reset();
+
     try {
       let fullResponse = '';
-      await generateEditorialSuggestions(values, (chunk) => {
+      const modelMessage: Message = { role: 'model', text: '' };
+      setMessages((prev) => [...prev, modelMessage]);
+
+      await generateResponse({ prompt: values.prompt }, (chunk) => {
         fullResponse += chunk;
-        const suggestionLines = fullResponse.split('\n').filter(line => line.trim() && (line.match(/^\d+\./) || line.length > 20) );
-        const parsedSuggestions = suggestionLines.map((line, index) => ({ 
-            type: `Editorial Suggestion ${index + 1}`,
-            priority: index < 2 ? "important" as const : "enhancement" as const, 
-            text: line.replace(/^\d+\.\s*/, '') 
-        }));
-        setSuggestions(parsedSuggestions);
+        setMessages((prev) =>
+          prev.map((msg, i) =>
+            i === prev.length - 1 ? { ...msg, text: fullResponse } : msg
+          )
+        );
       });
     } catch (error) {
       console.error('Generation failed:', error);
       toast({
         title: 'Error',
-        description: 'Failed to generate suggestions. Please try again.',
+        description: 'Failed to get a response. Please try again.',
         variant: 'destructive',
       });
+       setMessages((prev) => prev.slice(0, -1));
     } finally {
       setIsLoading(false);
     }
   }
 
-  const downloadText = () => {
-    const { documentText, projectTitle } = form.getValues();
-    if (!documentText) return;
-
-    const title = projectTitle || 'Untitled Project';
-    const blob = new Blob([`${title}\n${'='.repeat(title.length)}\n\n${documentText}`], { type: 'text/plain' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-a.href = url;
-    a.download = `${title.replace(/[^a-z0-9]/gi, '_')}.txt`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-  };
-  
-  const StatCard = ({ title, value, unit }: { title: string, value: number, unit?: string}) => (
-    <div className="bg-muted/30 p-3 rounded-lg text-center">
-        <div className="text-2xl font-bold text-primary">{value}</div>
-        <div className="text-xs text-muted-foreground">{unit ? `${title} (${unit})` : title}</div>
-    </div>
-  );
-
   return (
-    <div className="grid gap-6 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
-            <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)}>
-            <CardHeader>
-                <CardTitle className="font-headline text-2xl flex items-center gap-2"><BookOpen/> Your Project</CardTitle>
-                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-4">
-                    <FormField
-                      control={form.control}
-                      name="projectType"
-                      render={({ field }) => (
-                          <FormItem className="md:col-span-2">
-                              <FormLabel>Project Type</FormLabel>
-                               <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                <FormControl>
-                                    <SelectTrigger>
-                                        <SelectValue placeholder="Select a type" />
-                                    </SelectTrigger>
-                                </FormControl>
-                                <SelectContent>
-                                    <SelectItem value="Book">📚 Book</SelectItem>
-                                    <SelectItem value="Research Paper">📄 Research Paper</SelectItem>
-                                    <SelectItem value="Newsletter">📰 Newsletter</SelectItem>
-                                    <SelectItem value="Blog Post">✏️ Blog Post</SelectItem>
-                                    <SelectItem value="D&D Campaign">🎲 D&D Campaign</SelectItem>
-                                </SelectContent>
-                               </Select>
-                          </FormItem>
-                      )}
-                    />
-                    <StatCard title="Words" value={wordCount}/>
-                    <StatCard title="Reading Time" value={readingTime} unit="min"/>
-                 </div>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <FormField
-                control={form.control}
-                name="projectTitle"
-                render={({ field }) => (
-                    <FormItem>
-                        <FormLabel>Project Title</FormLabel>
-                        <FormControl>
-                            <Input placeholder="Enter your project title..." {...field} />
-                        </FormControl>
-                    </FormItem>
+    <Card className="flex h-[calc(100vh-5rem)] w-full flex-col border-border/60 bg-card/80 shadow-2xl">
+      <CardHeader className="flex flex-row items-center gap-4 p-4">
+         <Image
+            src="https://placehold.co/100x100.png"
+            data-ai-hint="ancient goddess"
+            alt="Portrait of Kheperos"
+            width={80}
+            height={80}
+            className="rounded-full border-2 border-border"
+          />
+        <div>
+            <h1 className="font-headline text-3xl text-primary">KHEPEROS</h1>
+            <p className="text-sm text-muted-foreground">Conversing with Thamun, the Eternal Scribe</p>
+        </div>
+      </CardHeader>
+      <CardContent className="flex flex-1 flex-col gap-4 p-4 pt-0">
+        <ScrollArea className="flex-1 rounded-md border border-border/60 bg-background/50 p-4">
+          <div className="space-y-6">
+            {messages.map((message, index) => (
+              <div
+                key={index}
+                className={`flex gap-3 ${
+                  message.role === 'user' ? 'justify-end' : ''
+                }`}
+              >
+                {message.role === 'model' && (
+                  <div className="h-8 w-8 shrink-0 rounded-full bg-primary/20 text-primary flex items-center justify-center font-bold font-headline text-lg">
+                    T
+                  </div>
                 )}
-                />
-              <FormField
-                control={form.control}
-                name="documentText"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Content</FormLabel>
-                    <FormControl>
-                      <Textarea
-                        placeholder="Start writing or paste your content here..."
-                        className="resize-y min-h-[400px] font-serif"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </CardContent>
-            <CardFooter className="gap-2">
-                <Button type="submit" disabled={isLoading}>
-                    {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <BrainCircuit className="mr-2 h-4 w-4" />}
-                    Analyze with AI
-                </Button>
-                <Button variant="outline" onClick={downloadText} type="button">
-                    <Download className="mr-2 h-4 w-4" /> Download
-                </Button>
-            </CardFooter>
-            </form>
-            </Form>
-        </Card>
-
-      <Card className="lg:col-span-1 flex flex-col">
-        <CardHeader>
-          <CardTitle className="font-headline flex items-center gap-2"><Sparkles className="text-primary"/> AI Suggestions</CardTitle>
-          <CardDescription>Found {suggestions.length} suggestion{suggestions.length === 1 ? '' : 's'}.</CardDescription>
-        </CardHeader>
-        <CardContent className="flex-1 flex flex-col min-h-0">
-          <ScrollArea className="flex-1 rounded-md -mx-6 -my-4">
-            <div className="p-6 h-full">
-            {isLoading && suggestions.length === 0 ? (
-              <div className="flex flex-col items-center justify-center h-full text-muted-foreground"><Loader2 className="h-8 w-8 animate-spin mb-4" /> <p>Analyzing...</p></div>
-            ) : suggestions.length > 0 ? (
-              <div className="space-y-4">
-                {suggestions.map((suggestion, index) => (
-                   <div key={index} className={`p-4 rounded-lg bg-card-foreground/5`}>
-                       <p className="font-bold text-sm mb-1 text-primary">{suggestion.type}</p>
-                       <p className="text-sm text-foreground/80">{suggestion.text}</p>
-                   </div>
-                ))}
-              </div>
-            ) : (
-                <div className="flex flex-col items-center justify-center h-full text-center text-muted-foreground p-4">
-                    <Wand className="h-12 w-12 mb-4 text-primary/50" />
-                    <p className="font-medium">AI Assistant</p>
-                    <p className="text-sm">Your generated suggestions will appear here.</p>
+                <div
+                  className={`max-w-prose rounded-lg p-3 ${
+                    message.role === 'user'
+                      ? 'bg-primary/90 text-primary-foreground'
+                      : 'bg-secondary'
+                  }`}
+                >
+                  <p className="font-body text-base whitespace-pre-wrap">{message.text}</p>
                 </div>
+              </div>
+            ))}
+            {isLoading && messages[messages.length-1]?.role !== 'model' && (
+              <div className="flex gap-3">
+                 <div className="h-8 w-8 shrink-0 rounded-full bg-primary/20 text-primary flex items-center justify-center font-bold font-headline text-lg">
+                    T
+                  </div>
+                <div className="bg-secondary rounded-lg p-3 flex items-center">
+                  <Loader2 className="h-5 w-5 animate-spin text-primary" />
+                </div>
+              </div>
             )}
-            </div>
-          </ScrollArea>
-        </CardContent>
-        {suggestions.length > 0 && 
-            <CardFooter>
-                <Button variant="outline" size="sm" onClick={() => navigator.clipboard.writeText(suggestions.map(s => s.text).join('\n\n'))} className="w-full">
-                    <Copy className="mr-2 h-4 w-4" /> Copy All Suggestions
-                </Button>
-            </CardFooter>
-        }
-      </Card>
-    </div>
+          </div>
+        </ScrollArea>
+        <Form {...form}>
+          <form
+            onSubmit={form.handleSubmit(onSubmit)}
+            className="flex items-start gap-4"
+          >
+            <FormField
+              control={form.control}
+              name="prompt"
+              render={({ field }) => (
+                <FormItem className="flex-1">
+                  <FormControl>
+                    <Textarea
+                      placeholder="Type a message..."
+                      className="min-h-0 resize-none border-border/60 bg-secondary focus-visible:ring-primary"
+                      rows={2}
+                      {...field}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' && !e.shiftKey) {
+                          e.preventDefault();
+                          form.handleSubmit(onSubmit)();
+                        }
+                      }}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <Button
+              type="submit"
+              size="lg"
+              className="h-full"
+              disabled={isLoading}
+            >
+              {isLoading ? (
+                <Loader2 className="h-5 w-5 animate-spin" />
+              ) : (
+                <Send className="h-5 w-5" />
+              )}
+              <span className="sr-only">Send</span>
+            </Button>
+          </form>
+        </Form>
+      </CardContent>
+    </Card>
   );
 }
