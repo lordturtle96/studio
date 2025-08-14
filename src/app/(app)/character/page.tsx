@@ -32,6 +32,12 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { Input } from '@/components/ui/input';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 
 
 const chatSchema = z.object({
@@ -298,12 +304,21 @@ export default function ChatPage() {
         </Form>
       </CardContent>
        <CardFooter className="flex justify-center items-center p-4 border-t-2 border-border/60 gap-4">
+        <TooltipProvider>
+
             <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
-                <SheetTrigger asChild>
-                    <Button variant="outline" size="icon" aria-label="Files">
-                        <FileText className="h-5 w-5"/>
-                    </Button>
-                </SheetTrigger>
+                <Tooltip>
+                    <TooltipTrigger asChild>
+                        <SheetTrigger asChild>
+                            <Button variant="outline" size="icon" aria-label="Files">
+                                <FileText className="h-5 w-5"/>
+                            </Button>
+                        </SheetTrigger>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                        <p>Editorial Review</p>
+                    </TooltipContent>
+                </Tooltip>
                 <SheetContent side="left" className="w-full sm:w-3/4 md:w-1/2 lg:w-1/3 bg-background border-border/60">
                     <SheetHeader>
                         <SheetTitle className="font-headline text-primary text-2xl">Editorial Review</SheetTitle>
@@ -379,11 +394,18 @@ export default function ChatPage() {
             </Sheet>
 
             <AlertDialog>
-                <AlertDialogTrigger asChild>
-                    <Button variant="outline" size="icon" aria-label="Create Character">
-                        <PlusSquare className="h-5 w-5"/>
-                    </Button>
-                </AlertDialogTrigger>
+                <Tooltip>
+                    <TooltipTrigger asChild>
+                        <AlertDialogTrigger asChild>
+                            <Button variant="outline" size="icon" aria-label="Create Character">
+                                <PlusSquare className="h-5 w-5"/>
+                            </Button>
+                        </AlertDialogTrigger>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                        <p>Create Character</p>
+                    </TooltipContent>
+                </Tooltip>
                 <AlertDialogContent>
                     <AlertDialogHeader>
                         <AlertDialogTitle className="font-headline text-primary text-2xl">Breathe Life into Being</AlertDialogTitle>
@@ -421,11 +443,21 @@ export default function ChatPage() {
                 </AlertDialogContent>
             </AlertDialog>
 
-
-          <Button variant="outline" size="icon" aria-label="Settings">
-              <Settings className="h-5 w-5"/>
-          </Button>
+            <Tooltip>
+                <TooltipTrigger asChild>
+                    <Button variant="outline" size="icon" aria-label="Settings">
+                        <Settings className="h-5 w-5"/>
+                    </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                    <p>Settings</p>
+                </TooltipContent>
+            </Tooltip>
+            
+        </TooltipProvider>
        </CardFooter>
     </Card>
   );
 }
+
+    
