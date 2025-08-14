@@ -1,3 +1,4 @@
+
 import { LRU } from '@/lib/utils/cache';
 import { TOKEN_BUDGET } from '@/lib/utils/costs';
 import { personas } from '@/lib/personas';
@@ -7,11 +8,11 @@ import { FirestoreStore } from '@/lib/storage/firestore';
 import { GeminiClient } from '@/lib/clients/gemini';
 import { OpenAIClient } from '@/lib/clients/openai';
 import { PerplexityClient } from '@/lib/clients/perplexity';
-import { HandoffPayload, LLMClient, Message, PersonaId, Phase, ProjectContext } from '@/lib/types';
+import { HandoffPayload, LLMClient, Message, PersonaId, Phase, ProjectContext, Store } from '@/lib/types';
 
 const cache = new LRU<string, string>(64);
 
-function pickStore() {
+function pickStore(): Store {
   return process.env.GOOGLE_PROJECT_ID ? new FirestoreStore() : new InMemoryStore();
 }
 
@@ -32,11 +33,16 @@ export async function processUserMessage(params: {
 {
   const store = pickStore();
   const now = Date.now();
-  const session = (await store.getSession(params.sessionId)) || {
-    projectId: params.sessionId,
-    sessionId: params.sessionId,
-    phase: 'design' as Phase
-  } as ProjectContext;
+  
+  let session = await store.getSession(params.sessionId);
+  if (!session) {
+    session = {
+      projectId: params.sessionId,
+      sessionId: params.sessionId,
+      phase: 'design' as Phase,
+    };
+    await store.upsertSession(session);
+  }
 
   const personaId = personaForPhase(session.phase);
   const persona = personas[personaId];
@@ -49,6 +55,7 @@ export async function processUserMessage(params: {
   const key = JSON.stringify({ p: personaId, sys: persona.instructions, msgs: messages.slice(-6), u: params.userText });
   const cached = cache.get(key);
   let assistantText: string;
+
   if (cached) {
     assistantText = cached;
   } else {
@@ -70,9 +77,23 @@ export async function processUserMessage(params: {
 
   const decision = decideTransition(personaId, assistantText);
   let handoff: HandoffPayload | undefined;
+  let finalPhase = session.phase;
 
   if (decision.shouldHandoff && decision.to && decision.confidence >= 0.5) {
     handoff = buildPayload(personaId, decision.to, session, assistantText);
-    // merge context
+    const nextPhase = nextPhaseOf(personaId);
+    
+    // Update session with new phase and context delta
+    session.phase = nextPhase;
+    Object.assign(session, handoff.contextDelta);
+    await store.upsertSession(session);
+    finalPhase = nextPhase;
+  }
+  
+  return {
+    assistantText,
+    persona: personaId,
+    phase: finalPhase,
+    handoff,
   }
 }

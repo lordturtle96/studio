@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { PersonaBadge } from '@/components/PersonaBadge';
 import { ProgressRail } from '@/components/ProgressRail';
 import { Button } from '@/components/ui/button';
@@ -10,7 +10,10 @@ import { Card, CardContent, CardHeader, CardFooter } from '@/components/ui/card'
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Send, Loader2, Bot, User } from 'lucide-react';
 import type { PersonaId, Phase } from '@/lib/types';
+import { v4 as uuidv4 } from 'uuid';
 
+// The 'uuid' package is required for session ID generation.
+// Let's add it to dependencies.
 
 type Message = {
     role: 'user' | 'assistant';
@@ -25,45 +28,70 @@ export function ChatUI() {
     const [input, setInput] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const [currentPhase, setCurrentPhase] = useState<Phase>('design');
+    const [sessionId, setSessionId] = useState<string | null>(null);
+    const scrollAreaRef = useRef<HTMLDivElement>(null);
+
+
+    useEffect(() => {
+        let storedSessionId = localStorage.getItem('foundryflow_session_id');
+        if (!storedSessionId) {
+            storedSessionId = uuidv4();
+            localStorage.setItem('foundryflow_session_id', storedSessionId);
+        }
+        setSessionId(storedSessionId);
+    }, []);
+
+    useEffect(() => {
+        // Auto-scroll to bottom
+        if (scrollAreaRef.current) {
+            scrollAreaRef.current.scrollTo({
+                top: scrollAreaRef.current.scrollHeight,
+                behavior: 'smooth',
+            });
+        }
+    }, [messages]);
+
 
     const handleSend = async () => {
-        if (!input.trim()) return;
+        if (!input.trim() || !sessionId) return;
         
         const userMessage: Message = { role: 'user', content: input };
         setMessages(prev => [...prev, userMessage]);
+        const currentInput = input;
         setInput('');
         setIsLoading(true);
 
-        // Simulate API call to the orchestrator
-        setTimeout(() => {
-            // This is where you would call your API:
-            // const response = await processUserMessage({ sessionId: '...', userText: input });
-            // For now, we'll simulate a response from the next agent.
+        try {
+            const response = await fetch('/api/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ sessionId, userText: currentInput }),
+            });
 
-            let nextPersona: PersonaId = 'hypatia';
-            let nextPhase: Phase = 'design';
-            let responseContent = "This is a simulated response from Hypatia, focusing on design specifications."
-
-            if (currentPhase === 'design') {
-                nextPersona = 'hectae';
-                nextPhase = 'manufacturing';
-                responseContent = "Handoff to Hectae. I will now analyze the design for manufacturability, focusing on Bill of Materials and process flow."
-            } else if (currentPhase === 'manufacturing') {
-                nextPersona = 'hella';
-                nextPhase = 'scaling';
-                responseContent = "Handoff to Hella. I will outline a go-to-market strategy and key performance indicators for scaling."
-            } else {
-                 nextPersona = 'hypatia';
-                 nextPhase = 'design';
-                 responseContent = "Cycle complete. Handoff back to Hypatia for a new design phase."
+            if (!response.ok) {
+                const errorData = await response.json();
+                throw new Error(errorData.error || 'API request failed');
             }
-            
-            const assistantMessage: Message = { role: 'assistant', content: responseContent, persona: nextPersona };
-            setMessages(prev => [...prev, assistantMessage]);
-            setCurrentPhase(nextPhase);
-            setIsLoading(false);
 
-        }, 1500);
+            const data = await response.json();
+
+            const assistantMessage: Message = { role: 'assistant', content: data.assistantText, persona: data.handoff ? data.handoff.to : data.persona };
+            
+            if (data.handoff) {
+                 const handoffMessage: Message = { role: 'assistant', content: `*Handoff from ${data.handoff.from} to ${data.handoff.to}: ${data.handoff.rationale}*`, persona: data.handoff.to };
+                 setMessages(prev => [...prev, handoffMessage, assistantMessage]);
+            } else {
+                 setMessages(prev => [...prev, assistantMessage]);
+            }
+            setCurrentPhase(data.phase);
+
+        } catch (error) {
+            console.error('Failed to send message:', error);
+            const errorMessage: Message = { role: 'assistant', content: `An error occurred: ${error instanceof Error ? error.message : 'Unknown error'}` };
+            setMessages(prev => [...prev, errorMessage]);
+        } finally {
+            setIsLoading(false);
+        }
     };
 
     const handleInputChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
@@ -84,7 +112,7 @@ export function ChatUI() {
                 <ProgressRail currentPhase={currentPhase} />
             </CardHeader>
 
-            <CardContent className="flex-1 p-0">
+            <CardContent className="flex-1 p-0" ref={scrollAreaRef}>
                 <ScrollArea className="h-full p-4">
                     <div className="space-y-6">
                         {messages.map((msg, index) => (
@@ -97,7 +125,7 @@ export function ChatUI() {
                                 <div className={`flex flex-col gap-1.5 max-w-lg ${msg.role === 'user' ? 'items-end' : ''}`}>
                                     {msg.persona && <PersonaBadge persona={msg.persona} />}
                                     <div className={`rounded-lg p-3 ${msg.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-secondary'}`}>
-                                        <p className="text-sm">{msg.content}</p>
+                                        <p className="text-sm" style={{whiteSpace: 'pre-wrap'}}>{msg.content}</p>
                                     </div>
                                 </div>
                                 {msg.role === 'user' && (
@@ -107,6 +135,16 @@ export function ChatUI() {
                                 )}
                             </div>
                         ))}
+                         {isLoading && (
+                            <div className="flex items-start gap-4">
+                                <div className="p-1.5 rounded-full bg-secondary">
+                                    <Bot className="w-6 h-6 text-secondary-foreground" />
+                                </div>
+                                <div className="rounded-lg p-3 bg-secondary">
+                                    <Loader2 className="w-6 h-6 animate-spin text-primary" />
+                                </div>
+                            </div>
+                        )}
                     </div>
                 </ScrollArea>
             </CardContent>
@@ -136,3 +174,4 @@ export function ChatUI() {
         </Card>
     );
 }
+
