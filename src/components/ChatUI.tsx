@@ -8,9 +8,10 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardFooter } from '@/components/ui/card';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Send, Loader2, Bot, User } from 'lucide-react';
+import { Send, Loader2, User } from 'lucide-react';
 import type { Persona as PersonaId, Phase } from '@/lib/types';
 import { v4 as uuidv4 } from 'uuid';
+import { PersonaAvatar } from './PersonaAvatar';
 
 type Message = {
     role: 'user' | 'assistant';
@@ -101,7 +102,7 @@ export function ChatUI() {
     return (
         <Card className="w-full h-[90vh] flex flex-col shadow-2xl bg-card text-card-foreground">
             <CardHeader className="border-b p-4">
-                <h1 className="text-2xl font-bold text-center text-primary">FoundryFlow</h1>
+                <h1 className="text-2xl font-bold text-center text-primary font-headline">FoundryFlow</h1>
                 <ProgressRail currentPhase={currentPhase} />
             </CardHeader>
 
@@ -110,19 +111,17 @@ export function ChatUI() {
                     <div className="space-y-6">
                         {messages.map((msg, index) => (
                             <div key={index} className={`flex items-start gap-4 ${msg.role === 'user' ? 'justify-end' : ''}`}>
-                                {msg.role === 'assistant' && (
-                                    <div className="p-1.5 rounded-full bg-secondary">
-                                        <Bot className="w-6 h-6 text-secondary-foreground" />
-                                    </div>
+                                {msg.role === 'assistant' && msg.persona && (
+                                    <PersonaAvatar persona={msg.persona} />
                                 )}
                                 <div className={`flex flex-col gap-1.5 max-w-lg ${msg.role === 'user' ? 'items-end' : ''}`}>
                                     {msg.persona && <PersonaBadge persona={msg.persona} />}
                                     <div className={`rounded-lg p-3 ${msg.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-secondary text-secondary-foreground'}`}>
-                                        <p className="text-sm" style={{whiteSpace: 'pre-wrap'}}>{msg.content}</p>
+                                        <p className="text-sm font-body" style={{whiteSpace: 'pre-wrap'}}>{msg.content}</p>
                                     </div>
                                 </div>
                                 {msg.role === 'user' && (
-                                     <div className="p-1.5 rounded-full bg-primary text-primary-foreground">
+                                     <div className="p-1.5 rounded-full bg-primary text-primary-foreground flex-shrink-0">
                                         <User className="w-6 h-6" />
                                     </div>
                                 )}
@@ -130,11 +129,11 @@ export function ChatUI() {
                         ))}
                          {isLoading && (
                             <div className="flex items-start gap-4">
-                                <div className="p-1.5 rounded-full bg-secondary">
-                                    <Bot className="w-6 h-6 text-secondary-foreground" />
+                                <div className="p-1.5 rounded-full bg-secondary flex-shrink-0">
+                                     <Loader2 className="w-6 h-6 animate-spin text-primary" />
                                 </div>
                                 <div className="rounded-lg p-3 bg-secondary">
-                                    <Loader2 className="w-6 h-6 animate-spin text-primary" />
+                                   <p className="text-sm font-body">Thinking...</p>
                                 </div>
                             </div>
                         )}
