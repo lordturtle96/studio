@@ -9,11 +9,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardFooter } from '@/components/ui/card';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Send, Loader2, Bot, User } from 'lucide-react';
-import type { PersonaId, Phase } from '@/lib/types';
+import type { Persona as PersonaId, Phase } from '@/lib/types';
 import { v4 as uuidv4 } from 'uuid';
-
-// The 'uuid' package is required for session ID generation.
-// Let's add it to dependencies.
 
 type Message = {
     role: 'user' | 'assistant';
@@ -42,12 +39,8 @@ export function ChatUI() {
     }, []);
 
     useEffect(() => {
-        // Auto-scroll to bottom
         if (scrollAreaRef.current) {
-            scrollAreaRef.current.scrollTo({
-                top: scrollAreaRef.current.scrollHeight,
-                behavior: 'smooth',
-            });
+            scrollAreaRef.current.querySelector('[data-radix-scroll-area-viewport]')!.scrollTop = scrollAreaRef.current.querySelector('[data-radix-scroll-area-viewport]')!.scrollHeight;
         }
     }, [messages]);
 
@@ -106,14 +99,14 @@ export function ChatUI() {
     };
 
     return (
-        <Card className="w-full h-[90vh] flex flex-col shadow-2xl">
+        <Card className="w-full h-[90vh] flex flex-col shadow-2xl bg-card text-card-foreground">
             <CardHeader className="border-b p-4">
-                <h1 className="text-2xl font-bold text-center">FoundryFlow</h1>
+                <h1 className="text-2xl font-bold text-center text-primary">FoundryFlow</h1>
                 <ProgressRail currentPhase={currentPhase} />
             </CardHeader>
 
-            <CardContent className="flex-1 p-0" ref={scrollAreaRef}>
-                <ScrollArea className="h-full p-4">
+            <CardContent className="flex-1 p-0">
+                 <ScrollArea className="h-full p-4" ref={scrollAreaRef}>
                     <div className="space-y-6">
                         {messages.map((msg, index) => (
                             <div key={index} className={`flex items-start gap-4 ${msg.role === 'user' ? 'justify-end' : ''}`}>
@@ -124,7 +117,7 @@ export function ChatUI() {
                                 )}
                                 <div className={`flex flex-col gap-1.5 max-w-lg ${msg.role === 'user' ? 'items-end' : ''}`}>
                                     {msg.persona && <PersonaBadge persona={msg.persona} />}
-                                    <div className={`rounded-lg p-3 ${msg.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-secondary'}`}>
+                                    <div className={`rounded-lg p-3 ${msg.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-secondary text-secondary-foreground'}`}>
                                         <p className="text-sm" style={{whiteSpace: 'pre-wrap'}}>{msg.content}</p>
                                     </div>
                                 </div>
@@ -156,7 +149,7 @@ export function ChatUI() {
                         value={input}
                         onChange={handleInputChange}
                         onKeyPress={handleKeyPress}
-                        className="pr-16 min-h-0"
+                        className="pr-16 min-h-0 bg-background"
                         rows={1}
                         disabled={isLoading}
                     />
@@ -174,4 +167,3 @@ export function ChatUI() {
         </Card>
     );
 }
-
