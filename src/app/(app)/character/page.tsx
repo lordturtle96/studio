@@ -186,7 +186,7 @@ export default function ChatPage() {
 
 
   return (
-    <Card className="w-full max-w-3xl flex h-full flex-col border-border/60 bg-card/80 shadow-2xl">
+    <Card className="w-full max-w-3xl flex h-full flex-col border-border/60 bg-card/80 shadow-2xl shadow-primary/10">
       <CardHeader className="flex flex-col items-center gap-4 p-4 border-b-2 border-border/60">
          <Image
             src="https://placehold.co/120x120/2c2520/e4dcd3.png"
@@ -203,12 +203,12 @@ export default function ChatPage() {
             {messages.map((message, index) => (
               <div
                 key={index}
-                className={`flex gap-3 text-base ${
+                className={`flex gap-3 text-lg ${
                   message.role === 'user' ? 'justify-end' : ''
                 }`}
               >
                 <div
-                  className={`max-w-prose rounded-lg p-3 font-body prose prose-invert prose-p:my-0 prose-headings:my-2 prose-ul:my-2 prose-li:my-0 ${
+                  className={`max-w-prose rounded-lg p-3 font-body prose prose-invert prose-p:my-0 prose-headings:my-2 prose-ul:my-2 prose-li:my-0 prose-headings:text-foreground prose-strong:text-foreground/90 ${
                     message.role === 'user'
                       ? 'bg-primary/90 text-primary-foreground'
                       : 'bg-secondary'
@@ -219,7 +219,7 @@ export default function ChatPage() {
               </div>
             ))}
             {(isLoading || isAnalyzing || isCreating) && (
-              <div className="flex gap-3">
+              <div className="flex gap-3 text-lg">
                 <div className="bg-secondary rounded-lg p-3 flex items-center gap-2">
                   <Loader2 className="h-5 w-5 animate-spin text-primary" />
                   <p>{isAnalyzing ? 'Analyzing your text...' : isCreating ? 'Summoning...' : 'Thinking...'}</p>
@@ -241,7 +241,7 @@ export default function ChatPage() {
                   <FormControl>
                     <Textarea
                       placeholder="Message Thamun..."
-                      className="min-h-0 resize-none border-border/60 bg-secondary focus-visible:ring-primary"
+                      className="min-h-0 resize-none text-base border-border/60 bg-secondary focus-visible:ring-primary"
                       rows={1}
                       {...field}
                       onKeyDown={(e) => {
@@ -304,7 +304,7 @@ export default function ChatPage() {
                                                <SelectItem value="book">Book</SelectItem>
                                                <SelectItem value="research-paper">Research Paper</SelectItem>
                                                <SelectItem value="blog-post">Blog Post</SelectItem>
-                                               <SelectItem value="dnd-campaign">D&D Campaign</SelectItem>
+                                               <SelectItem value="dnd-campaign">D&D Campaign</S>
                                                <SelectItem value="screenplay">Screenplay</SelectItem>
                                            </SelectContent>
                                        </Select>
