@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -13,7 +13,7 @@ import { generateEditorialSuggestions } from '@/ai/flows/generate-editorial-sugg
 import { generateCharacter } from '@/ai/flows/generate-character';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardFooter, CardTitle, CardDescription } from '@/components/ui/card';
-import { Form, FormControl, FormField, FormItem, FormMessage } from '@/components/ui/form';
+import { Form, FormControl, FormField, FormItem, FormMessage, FormLabel } from '@/components/ui/form';
 import { Textarea } from '@/components/ui/textarea';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useToast } from '@/hooks/use-toast';
@@ -65,6 +65,7 @@ export default function ChatPage() {
   ]);
 
   const { toast } = useToast();
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const form = useForm<z.infer<typeof chatSchema>>({
     resolver: zodResolver(chatSchema),
@@ -87,6 +88,30 @@ export default function ChatPage() {
         prompt: '',
     },
   });
+
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      if (file.type.startsWith('text/')) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const text = e.target?.result as string;
+          editorialForm.setValue('documentText', text);
+          toast({
+            title: 'File Loaded',
+            description: `${file.name} has been loaded into the text area.`,
+          });
+        };
+        reader.readAsText(file);
+      } else {
+        toast({
+            title: 'Unsupported File Type',
+            description: 'Please upload a plain text file (.txt, .md). Support for other formats is coming soon.',
+            variant: 'destructive',
+        });
+      }
+    }
+  };
 
   async function onSubmit(values: z.infer<typeof chatSchema>) {
     const userMessage: Message = { role: 'user', text: values.prompt };
@@ -304,7 +329,7 @@ export default function ChatPage() {
                                                <SelectItem value="book">Book</SelectItem>
                                                <SelectItem value="research-paper">Research Paper</SelectItem>
                                                <SelectItem value="blog-post">Blog Post</SelectItem>
-                                               <SelectItem value="dnd-campaign">D&D Campaign</S>
+                                               <SelectItem value="dnd-campaign">D&D Campaign</SelectItem>
                                                <SelectItem value="screenplay">Screenplay</SelectItem>
                                            </SelectContent>
                                        </Select>
@@ -312,6 +337,21 @@ export default function ChatPage() {
                                     </FormItem>
                                   )}
                                 />
+
+                                <FormItem>
+                                    <FormLabel>Upload Document</FormLabel>
+                                    <FormControl>
+                                        <Input 
+                                            type="file" 
+                                            className="bg-secondary border-border/60 focus-visible:ring-primary" 
+                                            accept=".txt,.md"
+                                            ref={fileInputRef}
+                                            onChange={handleFileChange}
+                                        />
+                                    </FormControl>
+                                    <FormMessage />
+                                </FormItem>
+
                                 <FormField
                                     control={editorialForm.control}
                                     name="documentText"
@@ -319,8 +359,8 @@ export default function ChatPage() {
                                         <FormItem>
                                             <FormControl>
                                                 <Textarea 
-                                                    placeholder="Paste your document here for analysis..." 
-                                                    className="min-h-[400px] bg-secondary border-border/60 focus-visible:ring-primary"
+                                                    placeholder="Paste your document here, or upload a file above..." 
+                                                    className="min-h-[300px] bg-secondary border-border/60 focus-visible:ring-primary"
                                                     {...field} 
                                                 />
                                             </FormControl>
