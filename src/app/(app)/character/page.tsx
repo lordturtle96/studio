@@ -10,15 +10,29 @@ import Markdown from 'react-markdown';
 
 import { generateResponse } from '@/ai/flows/generate-response';
 import { generateEditorialSuggestions } from '@/ai/flows/generate-editorial-suggestions';
+import { generateCharacter } from '@/ai/flows/generate-character';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardFooter } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardFooter, CardTitle, CardDescription } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormMessage } from '@/components/ui/form';
 import { Textarea } from '@/components/ui/textarea';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Send, Settings, FileText, Wand2 } from 'lucide-react';
+import { Loader2, Send, Settings, FileText, Wand2, PlusSquare } from 'lucide-react';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
+import { Input } from '@/components/ui/input';
+
 
 const chatSchema = z.object({
   prompt: z.string().min(1, 'Please enter a message.'),
@@ -29,6 +43,10 @@ const editorialSchema = z.object({
     documentText: z.string().min(1, 'Please enter some content to analyze.'),
 });
 
+const characterSchema = z.object({
+    prompt: z.string().min(1, 'Please describe the character.'),
+});
+
 type Message = {
   role: 'user' | 'model';
   text: string;
@@ -37,6 +55,7 @@ type Message = {
 export default function ChatPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [isCreating, setIsCreating] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([
     {
@@ -59,6 +78,13 @@ export default function ChatPage() {
     defaultValues: {
         projectType: 'book',
         documentText: '',
+    },
+  });
+
+  const characterForm = useForm<z.infer<typeof characterSchema>>({
+    resolver: zodResolver(characterSchema),
+    defaultValues: {
+        prompt: '',
     },
   });
 
@@ -127,6 +153,37 @@ export default function ChatPage() {
     }
   }
 
+  async function onCharacterSubmit(values: z.infer<typeof characterSchema>) {
+    const userMessage: Message = { role: 'user', text: `(Summoning character: ${values.prompt})` };
+    setMessages((prev) => [...prev, userMessage]);
+    setIsCreating(true);
+
+    try {
+        const character = await generateCharacter(values);
+        const characterText = `
+### ${character.name}
+**Race:** ${character.race} | **Class:** ${character.characterClass}
+***
+**Personality:** ${character.personality}
+***
+**Backstory:** ${character.backstory}
+        `;
+        const modelMessage: Message = { role: 'model', text: characterText };
+        setMessages((prev) => [...prev, modelMessage]);
+    } catch (error) {
+      console.error('Character creation failed:', error);
+      toast({
+        title: 'Error',
+        description: 'Failed to create the character. Please try again.',
+        variant: 'destructive',
+      });
+      setMessages((prev) => prev.slice(0, -1));
+    } finally {
+        setIsCreating(false);
+        characterForm.reset();
+    }
+  }
+
 
   return (
     <Card className="w-full max-w-3xl flex h-full flex-col border-border/60 bg-card/80 shadow-2xl">
@@ -151,7 +208,7 @@ export default function ChatPage() {
                 }`}
               >
                 <div
-                  className={`max-w-prose rounded-lg p-3 font-body prose prose-invert prose-p:my-0 prose-headings:my-2 ${
+                  className={`max-w-prose rounded-lg p-3 font-body prose prose-invert prose-p:my-0 prose-headings:my-2 prose-ul:my-2 prose-li:my-0 ${
                     message.role === 'user'
                       ? 'bg-primary/90 text-primary-foreground'
                       : 'bg-secondary'
@@ -161,11 +218,11 @@ export default function ChatPage() {
                 </div>
               </div>
             ))}
-            {(isLoading || isAnalyzing) && (
+            {(isLoading || isAnalyzing || isCreating) && (
               <div className="flex gap-3">
                 <div className="bg-secondary rounded-lg p-3 flex items-center gap-2">
                   <Loader2 className="h-5 w-5 animate-spin text-primary" />
-                  <p>{isAnalyzing ? 'Analyzing your text...' : 'Thinking...'}</p>
+                  <p>{isAnalyzing ? 'Analyzing your text...' : isCreating ? 'Summoning...' : 'Thinking...'}</p>
                 </div>
               </div>
             )}
@@ -203,7 +260,7 @@ export default function ChatPage() {
               type="submit"
               size="icon"
               className="h-10 w-10"
-              disabled={isLoading || isAnalyzing}
+              disabled={isLoading || isAnalyzing || isCreating}
             >
               {isLoading ? (
                 <Loader2 className="h-5 w-5 animate-spin" />
@@ -271,7 +328,7 @@ export default function ChatPage() {
                                         </FormItem>
                                     )}
                                 />
-                                <Button type="submit" className="w-full" disabled={isAnalyzing}>
+                                <Button type="submit" className="w-full" disabled={isAnalyzing || isLoading || isCreating}>
                                     {isAnalyzing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Wand2 className="mr-2 h-4 w-4" />}
                                     Analyze with AI
                                 </Button>
@@ -280,6 +337,51 @@ export default function ChatPage() {
                     </div>
                 </SheetContent>
             </Sheet>
+
+            <AlertDialog>
+                <AlertDialogTrigger asChild>
+                    <Button variant="outline" size="icon" aria-label="Create Character">
+                        <PlusSquare className="h-5 w-5"/>
+                    </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle className="font-headline text-primary text-2xl">Breathe Life into Being</AlertDialogTitle>
+                        <AlertDialogDescription>
+                            Describe the essence of the character you wish to summon. Provide a concept, a role, or a simple feeling.
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <Form {...characterForm}>
+                        <form id="character-form" onSubmit={characterForm.handleSubmit(onCharacterSubmit)} className="space-y-6">
+                            <FormField
+                                control={characterForm.control}
+                                name="prompt"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormControl>
+                                            <Input 
+                                                placeholder="e.g., A stoic dwarven warrior exiled from his mountain home" 
+                                                className="bg-secondary border-border/60 focus-visible:ring-primary"
+                                                {...field} 
+                                            />
+                                        </FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                        </form>
+                    </Form>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <Button type="submit" form="character-form" disabled={isCreating}>
+                            {isCreating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Wand2 className="mr-2 h-4 w-4" />}
+                            Summon
+                        </Button>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
+
+
           <Button variant="outline" size="icon" aria-label="Settings">
               <Settings className="h-5 w-5"/>
           </Button>
