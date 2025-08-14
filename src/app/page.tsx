@@ -1,10 +1,14 @@
-// This file will be replaced by the Chat UI.
-// For now, it's a placeholder.
+
+"use client";
+
+import { ChatUI } from '@/components/ChatUI';
+
 export default function Home() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-between p-24">
-      <h1>FoundryFlow</h1>
-      <p>Chat UI will be implemented here.</p>
+    <main className="flex min-h-screen flex-col items-center justify-center p-4 md:p-8 bg-background text-foreground">
+      <div className="w-full max-w-4xl">
+        <ChatUI />
+      </div>
     </main>
   );
 }
