@@ -24,8 +24,9 @@ export async function POST(req: NextRequest) {
 
   } catch (e: any) {
     console.error('API Error:', e);
+    const errorMessage = e instanceof Error ? e.message : 'An internal server error occurred';
     return NextResponse.json(
-      {error: e.message || 'An internal server error occurred'},
+      {error: errorMessage },
       {status: 500}
     );
   }

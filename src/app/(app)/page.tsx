@@ -1,6 +1,7 @@
+
 import { redirect } from 'next/navigation'
 
-// This page is no longer the main entry point, redirect to the chat interface.
+// This page should not be accessed directly. Redirect to the main landing page.
 export default function AppPage() {
-  redirect('/character')
+  redirect('/')
 }
