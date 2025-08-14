@@ -58,11 +58,12 @@
     --accent-hectae: 22 85% 64%;
     --accent-hella: 262 94% 69%;
   }
+}
 
+@layer base {
   * {
     @apply border-border;
   }
-
   body {
     @apply bg-background text-foreground;
   }
