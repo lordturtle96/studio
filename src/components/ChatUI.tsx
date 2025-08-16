@@ -5,11 +5,10 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Send, Loader2, User, FileText, Settings, Bot } from 'lucide-react';
+import { Send, Loader2, User, FileText, Settings } from 'lucide-react';
 import type { Persona as PersonaId } from '@/lib/types';
 import { v4 as uuidv4 } from 'uuid';
 import { PersonaAvatar } from './PersonaAvatar';
-import Image from 'next/image';
 
 type Message = {
     role: 'user' | 'assistant';
@@ -24,6 +23,7 @@ export function ChatUI() {
     const [input, setInput] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const [sessionId, setSessionId] = useState<string | null>(null);
+    const [activePersona, setActivePersona] = useState<PersonaId>('hypatia');
     const scrollAreaRef = useRef<HTMLDivElement>(null);
 
 
@@ -65,8 +65,10 @@ export function ChatUI() {
             }
 
             const data = await response.json();
+            const newPersona = data.handoff ? data.handoff.to : data.persona;
+            setActivePersona(newPersona);
 
-            const assistantMessage: Message = { role: 'assistant', content: data.assistantText, persona: data.handoff ? data.handoff.to : data.persona };
+            const assistantMessage: Message = { role: 'assistant', content: data.assistantText, persona: newPersona };
             
             setMessages(prev => [...prev, assistantMessage]);
 
@@ -100,9 +102,6 @@ export function ChatUI() {
                 <Button variant="ghost" size="icon" className="text-stone-text hover:bg-stone-dark/50 hover:text-white">
                     <Settings className="h-7 w-7"/>
                 </Button>
-                <div className="mt-auto flex flex-col items-center">
-                    <p className="text-xs engraved-text">Chats</p>
-                </div>
             </div>
 
             {/* Main Chat Panel */}
@@ -117,19 +116,23 @@ export function ChatUI() {
                             {messages.map((msg, index) => (
                                 <div key={index} className={`flex items-start gap-4 ${msg.role === 'user' ? 'justify-end' : ''}`}>
                                     {msg.role === 'assistant' && (
-                                        <div className="w-9 h-9 rounded-full bg-stone-dark flex items-center justify-center flex-shrink-0">
-                                            <Bot className="w-5 h-5 text-papyrus-bg"/>
+                                        <div className={`flex flex-col gap-1.5 max-w-lg`}>
+                                            <div className={`rounded-lg p-3 bg-stone-base/50 text-stone-text`}>
+                                                <p className="text-sm font-body" style={{whiteSpace: 'pre-wrap'}}>{msg.content}</p>
+                                            </div>
                                         </div>
                                     )}
-                                    <div className={`flex flex-col gap-1.5 max-w-lg ${msg.role === 'user' ? 'items-end' : ''}`}>
-                                        <div className={`rounded-lg p-3 ${msg.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-stone-base/50 text-stone-text'}`}>
-                                            <p className="text-sm font-body" style={{whiteSpace: 'pre-wrap'}}>{msg.content}</p>
-                                        </div>
-                                    </div>
                                     {msg.role === 'user' && (
+                                      <>
+                                        <div className={`flex flex-col gap-1.5 max-w-lg items-end`}>
+                                            <div className={`rounded-lg p-3 bg-primary text-primary-foreground`}>
+                                                <p className="text-sm font-body" style={{whiteSpace: 'pre-wrap'}}>{msg.content}</p>
+                                            </div>
+                                        </div>
                                         <div className="p-1.5 rounded-full bg-primary text-primary-foreground flex-shrink-0">
                                             <User className="w-6 h-6" />
                                         </div>
+                                      </>
                                     )}
                                 </div>
                             ))}
@@ -139,7 +142,7 @@ export function ChatUI() {
                                         <Loader2 className="w-5 h-5 animate-spin text-papyrus-bg" />
                                     </div>
                                     <div className="rounded-lg p-3 bg-stone-base/50 text-stone-text">
-                                    <p className="text-sm font-body">Hypatia is thinking...</p>
+                                      <p className="text-sm font-body">{activePersona} is thinking...</p>
                                     </div>
                                 </div>
                             )}
@@ -173,9 +176,9 @@ export function ChatUI() {
 
              {/* Right Sidebar */}
              <div className="w-64 bg-stone-base p-4 flex flex-col items-center justify-center border-l border-stone-dark">
-                <PersonaAvatar persona="hypatia" />
+                <PersonaAvatar persona={activePersona} />
                 <div className="mt-4 text-center">
-                    <h2 className="text-xl engraved-text">Hypatia</h2>
+                    <h2 className="text-xl engraved-text capitalize">{activePersona}</h2>
                     <p className="text-xs text-stone-text/70">The Face of Learning</p>
                 </div>
             </div>
