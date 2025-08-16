@@ -38,7 +38,6 @@ export function PersonaAvatar({ persona }: { persona: PersonaId }) {
         setAvatarInfo(info);
       } catch (error) {
         console.error("Error fetching avatar:", error);
-        // In case of error, we can handle it gracefully, maybe show a fallback
         setAvatarInfo(null);
       } finally {
         setIsLoading(false);
@@ -47,25 +46,47 @@ export function PersonaAvatar({ persona }: { persona: PersonaId }) {
 
     fetchAvatar();
   }, [persona]);
+  
+  // Custom styles for the portrait
+  const containerStyle: React.CSSProperties = {
+      width: '100%',
+      paddingBottom: '100%', // Makes the container a square
+      position: 'relative',
+      borderRadius: '8px',
+      overflow: 'hidden',
+      border: '4px solid hsl(var(--stone-dark))',
+      boxShadow: 'inset 0 0 10px hsl(var(--stone-darker)), 0 2px 5px hsl(var(--stone-darker))'
+  };
+  
+  const imageStyle: React.CSSProperties = {
+      position: 'absolute',
+      top: 0,
+      left: 0,
+      width: '100%',
+      height: '100%',
+      objectFit: 'cover',
+  }
 
   return (
-    <Avatar className="w-9 h-9 border-2 border-secondary">
+     <div style={containerStyle}>
       {isLoading ? (
-        <AvatarFallback>
-          <Loader2 className="w-5 h-5 animate-spin text-primary" />
-        </AvatarFallback>
+          <div style={imageStyle} className="flex items-center justify-center bg-stone-base">
+            <Loader2 className="w-10 h-10 animate-spin text-stone-darker" />
+          </div>
       ) : avatarInfo ? (
-        <>
-          <AvatarImage src={avatarInfo.url} alt={avatarInfo.alt} />
-          <AvatarFallback>
-            <Bot className="w-5 h-5 text-secondary-foreground" />
-          </AvatarFallback>
-        </>
+        <Image 
+            src={avatarInfo.url} 
+            alt={avatarInfo.alt} 
+            width={200}
+            height={200}
+            style={imageStyle}
+            priority
+        />
       ) : (
-        <AvatarFallback>
-          <Bot className="w-5 h-5 text-secondary-foreground" />
-        </AvatarFallback>
+         <div style={imageStyle} className="flex items-center justify-center bg-stone-base">
+            <Bot className="w-10 h-10 text-stone-darker" />
+          </div>
       )}
-    </Avatar>
+    </div>
   );
 }

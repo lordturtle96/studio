@@ -60,6 +60,16 @@ const config = {
           DEFAULT: 'hsl(var(--card))',
           foreground: 'hsl(var(--card-foreground))',
         },
+        stone: {
+            base: 'hsl(var(--stone-base))',
+            dark: 'hsl(var(--stone-dark))',
+            darker: 'hsl(var(--stone-darker))',
+            text: 'hsl(var(--stone-text))',
+        },
+        papyrus: {
+            bg: 'hsl(var(--papyrus-bg))',
+            'text-area-bg': 'hsl(var(--papyrus-text-area-bg))',
+        }
       },
       borderRadius: {
         lg: 'var(--radius)',

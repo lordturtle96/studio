@@ -2,16 +2,14 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from 'react';
-import { PersonaBadge } from '@/components/PersonaBadge';
-import { ProgressRail } from '@/components/ProgressRail';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { Card, CardContent, CardHeader, CardFooter } from '@/components/ui/card';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Send, Loader2, User } from 'lucide-react';
-import type { Persona as PersonaId, Phase } from '@/lib/types';
+import { Send, Loader2, User, FileText, Settings, Bot } from 'lucide-react';
+import type { Persona as PersonaId } from '@/lib/types';
 import { v4 as uuidv4 } from 'uuid';
 import { PersonaAvatar } from './PersonaAvatar';
+import Image from 'next/image';
 
 type Message = {
     role: 'user' | 'assistant';
@@ -21,11 +19,10 @@ type Message = {
 
 export function ChatUI() {
     const [messages, setMessages] = useState<Message[]>([
-        { role: 'assistant', content: "Welcome, seeker of creation. I am Hypatia, the first of three guides on your journey. Together, we shall transform your nascent ideas into tangible reality. Let us begin. What problem are we solving today?", persona: 'hypatia' }
+        { role: 'assistant', content: "Greetings, seeker. I am Hypatia, your guide on the path of creation. Within this sanctum, your ideas will take form. Share your vision, your questions, or your scrolls, and together, we shall explore the wonders you wish to bring into being.", persona: 'hypatia' }
     ]);
     const [input, setInput] = useState('');
     const [isLoading, setIsLoading] = useState(false);
-    const [currentPhase, setCurrentPhase] = useState<Phase>('design');
     const [sessionId, setSessionId] = useState<string | null>(null);
     const scrollAreaRef = useRef<HTMLDivElement>(null);
 
@@ -71,13 +68,7 @@ export function ChatUI() {
 
             const assistantMessage: Message = { role: 'assistant', content: data.assistantText, persona: data.handoff ? data.handoff.to : data.persona };
             
-            if (data.handoff) {
-                 const handoffMessage: Message = { role: 'assistant', content: `*Handoff from ${data.handoff.from} to ${data.handoff.to}: ${data.handoff.rationale}*`, persona: data.handoff.to };
-                 setMessages(prev => [...prev, handoffMessage, assistantMessage]);
-            } else {
-                 setMessages(prev => [...prev, assistantMessage]);
-            }
-            setCurrentPhase(data.phase);
+            setMessages(prev => [...prev, assistantMessage]);
 
         } catch (error) {
             console.error('Failed to send message:', error);
@@ -100,69 +91,94 @@ export function ChatUI() {
     };
 
     return (
-        <Card className="w-full h-[90vh] flex flex-col shadow-2xl bg-card text-card-foreground">
-            <CardHeader className="border-b p-4">
-                <h1 className="text-2xl font-bold text-center text-primary font-headline">FoundryFlow</h1>
-                <ProgressRail currentPhase={currentPhase} />
-            </CardHeader>
-
-            <CardContent className="flex-1 p-0">
-                 <ScrollArea className="h-full p-4" ref={scrollAreaRef}>
-                    <div className="space-y-6">
-                        {messages.map((msg, index) => (
-                            <div key={index} className={`flex items-start gap-4 ${msg.role === 'user' ? 'justify-end' : ''}`}>
-                                {msg.role === 'assistant' && msg.persona && (
-                                    <PersonaAvatar persona={msg.persona} />
-                                )}
-                                <div className={`flex flex-col gap-1.5 max-w-lg ${msg.role === 'user' ? 'items-end' : ''}`}>
-                                    {msg.persona && <PersonaBadge persona={msg.persona} />}
-                                    <div className={`rounded-lg p-3 ${msg.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-secondary text-secondary-foreground'}`}>
-                                        <p className="text-sm font-body" style={{whiteSpace: 'pre-wrap'}}>{msg.content}</p>
-                                    </div>
-                                </div>
-                                {msg.role === 'user' && (
-                                     <div className="p-1.5 rounded-full bg-primary text-primary-foreground flex-shrink-0">
-                                        <User className="w-6 h-6" />
-                                    </div>
-                                )}
-                            </div>
-                        ))}
-                         {isLoading && (
-                            <div className="flex items-start gap-4">
-                                <div className="p-1.5 rounded-full bg-secondary flex-shrink-0">
-                                     <Loader2 className="w-6 h-6 animate-spin text-primary" />
-                                </div>
-                                <div className="rounded-lg p-3 bg-secondary">
-                                   <p className="text-sm font-body">Thinking...</p>
-                                </div>
-                            </div>
-                        )}
-                    </div>
-                </ScrollArea>
-            </CardContent>
-
-            <CardFooter className="p-4 border-t">
-                <div className="relative w-full">
-                    <Textarea
-                        placeholder="Message FoundryFlow..."
-                        value={input}
-                        onChange={handleInputChange}
-                        onKeyPress={handleKeyPress}
-                        className="pr-16 min-h-0 bg-background"
-                        rows={1}
-                        disabled={isLoading}
-                    />
-                    <Button
-                        type="submit"
-                        size="icon"
-                        className="absolute right-2 top-1/2 -translate-y-1/2"
-                        onClick={handleSend}
-                        disabled={isLoading || !input.trim()}
-                    >
-                        {isLoading ? <Loader2 className="animate-spin" /> : <Send />}
-                    </Button>
+        <div className="w-full max-w-7xl h-[95vh] flex shadow-2xl bg-stone-base/80 rounded-lg hieroglyph-border text-stone-text">
+            {/* Left Sidebar */}
+            <div className="w-20 bg-stone-base p-2 flex flex-col items-center gap-4 border-r border-stone-dark">
+                 <Button variant="ghost" size="icon" className="text-stone-text hover:bg-stone-dark/50 hover:text-white">
+                    <FileText className="h-7 w-7"/>
+                </Button>
+                <Button variant="ghost" size="icon" className="text-stone-text hover:bg-stone-dark/50 hover:text-white">
+                    <Settings className="h-7 w-7"/>
+                </Button>
+                <div className="mt-auto flex flex-col items-center">
+                    <p className="text-xs engraved-text">Chats</p>
                 </div>
-            </CardFooter>
-        </Card>
+            </div>
+
+            {/* Main Chat Panel */}
+            <div className="flex-1 flex flex-col bg-papyrus-bg hieroglyph-border-inner">
+                <header className="p-4 border-b border-stone-dark/30">
+                    <h1 className="text-2xl font-bold text-center engraved-text">KHEPEROS</h1>
+                </header>
+
+                <div className="flex-1 p-0">
+                    <ScrollArea className="h-full p-4" ref={scrollAreaRef}>
+                        <div className="space-y-6">
+                            {messages.map((msg, index) => (
+                                <div key={index} className={`flex items-start gap-4 ${msg.role === 'user' ? 'justify-end' : ''}`}>
+                                    {msg.role === 'assistant' && (
+                                        <div className="w-9 h-9 rounded-full bg-stone-dark flex items-center justify-center flex-shrink-0">
+                                            <Bot className="w-5 h-5 text-papyrus-bg"/>
+                                        </div>
+                                    )}
+                                    <div className={`flex flex-col gap-1.5 max-w-lg ${msg.role === 'user' ? 'items-end' : ''}`}>
+                                        <div className={`rounded-lg p-3 ${msg.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-stone-base/50 text-stone-text'}`}>
+                                            <p className="text-sm font-body" style={{whiteSpace: 'pre-wrap'}}>{msg.content}</p>
+                                        </div>
+                                    </div>
+                                    {msg.role === 'user' && (
+                                        <div className="p-1.5 rounded-full bg-primary text-primary-foreground flex-shrink-0">
+                                            <User className="w-6 h-6" />
+                                        </div>
+                                    )}
+                                </div>
+                            ))}
+                            {isLoading && (
+                                <div className="flex items-start gap-4">
+                                     <div className="w-9 h-9 rounded-full bg-stone-dark flex items-center justify-center flex-shrink-0">
+                                        <Loader2 className="w-5 h-5 animate-spin text-papyrus-bg" />
+                                    </div>
+                                    <div className="rounded-lg p-3 bg-stone-base/50 text-stone-text">
+                                    <p className="text-sm font-body">Hypatia is thinking...</p>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    </ScrollArea>
+                </div>
+
+                <div className="p-4 border-t border-stone-dark/30">
+                    <div className="relative w-full">
+                        <Textarea
+                            placeholder="Type a message..."
+                            value={input}
+                            onChange={handleInputChange}
+                            onKeyPress={handleKeyPress}
+                            className="pr-16 bg-stone-base/50 border-stone-dark focus:ring-primary text-stone-text"
+                            rows={1}
+                            disabled={isLoading}
+                        />
+                        <Button
+                            type="submit"
+                            size="icon"
+                            className="absolute right-2 top-1/2 -translate-y-1/2 bg-transparent hover:bg-primary/80 text-stone-text hover:text-white"
+                            onClick={handleSend}
+                            disabled={isLoading || !input.trim()}
+                        >
+                            {isLoading ? <Loader2 className="animate-spin" /> : <Send />}
+                        </Button>
+                    </div>
+                </div>
+            </div>
+
+             {/* Right Sidebar */}
+             <div className="w-64 bg-stone-base p-4 flex flex-col items-center justify-center border-l border-stone-dark">
+                <PersonaAvatar persona="hypatia" />
+                <div className="mt-4 text-center">
+                    <h2 className="text-xl engraved-text">Hypatia</h2>
+                    <p className="text-xs text-stone-text/70">The Face of Learning</p>
+                </div>
+            </div>
+        </div>
     );
 }

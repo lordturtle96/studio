@@ -21,8 +21,8 @@ const garamond = EB_Garamond({
 });
 
 export const metadata: Metadata = {
-  title: 'AI Assistant',
-  description: 'Tri-Agent AI Orchestrator',
+  title: 'Kheperos',
+  description: 'AI Creative Partner',
 };
 
 export default function RootLayout({
@@ -31,13 +31,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="h-full dark">
+    <html lang="en" className="h-full">
       <body className={cn("h-full antialiased", uncial.variable, garamond.variable)}>
-         <header className="flex h-20 w-full items-center justify-center p-4 border-b border-border/50">
-           <Link href="/" className="flex items-center gap-3">
-              <ThothIcon className="size-10 text-primary" />
-            </Link>
-         </header>
         {children}
         <Toaster />
       </body>

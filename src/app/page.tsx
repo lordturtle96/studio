@@ -5,10 +5,8 @@ import { ChatUI } from '@/components/ChatUI';
 
 export default function FoundryPage() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center p-4 md:p-8 bg-background text-foreground">
-      <div className="w-full max-w-4xl">
-        <ChatUI />
-      </div>
+    <main className="flex h-screen w-screen items-center justify-center bg-[#F0E6D8] p-4 font-body text-[#4A3F30]">
+      <ChatUI />
     </main>
   );
 }
