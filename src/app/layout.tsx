@@ -21,7 +21,7 @@ const garamond = EB_Garamond({
 });
 
 export const metadata: Metadata = {
-  title: 'FoundryFlow',
+  title: 'AI Assistant',
   description: 'Tri-Agent AI Orchestrator',
 };
 
@@ -36,9 +36,6 @@ export default function RootLayout({
          <header className="flex h-20 w-full items-center justify-center p-4 border-b border-border/50">
            <Link href="/" className="flex items-center gap-3">
               <ThothIcon className="size-10 text-primary" />
-              <span className="font-headline text-4xl font-bold text-primary tracking-wider">
-                FoundryFlow
-              </span>
             </Link>
          </header>
         {children}
