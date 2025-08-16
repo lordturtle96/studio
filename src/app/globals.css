@@ -7,25 +7,25 @@
 
 @layer base {
   :root {
-    --background: 240 10% 4%;
-    --foreground: 45 50% 85%;
-    --card: 240 10% 8%;
-    --card-foreground: 45 50% 85%;
-    --popover: 240 10% 4%;
-    --popover-foreground: 45 50% 85%;
-    --primary: 275 85% 65%;
-    --primary-foreground: 275 85% 98%;
-    --secondary: 240 5% 15%;
-    --secondary-foreground: 45 50% 85%;
-    --muted: 240 5% 20%;
-    --muted-foreground: 240 5% 65%;
-    --accent: 300 70% 60%;
-    --accent-foreground: 300 70% 98%;
+    --background: 220 20% 10%;
+    --foreground: 220 15% 75%;
+    --card: 220 20% 13%;
+    --card-foreground: 220 15% 88%;
+    --popover: 220 20% 10%;
+    --popover-foreground: 220 15% 88%;
+    --primary: 260 85% 75%;
+    --primary-foreground: 260 85% 98%;
+    --secondary: 220 15% 25%;
+    --secondary-foreground: 220 15% 88%;
+    --muted: 220 10% 30%;
+    --muted-foreground: 220 10% 60%;
+    --accent: 200 80% 70%;
+    --accent-foreground: 200 80% 98%;
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 98%;
-    --border: 240 5% 25%;
-    --input: 240 5% 15%;
-    --ring: 275 85% 70%;
+    --border: 220 20% 25%;
+    --input: 220 15% 25%;
+    --ring: 260 85% 80%;
     --radius: 0.5rem;
     --font-headline: 'Uncial Antiqua', cursive;
     --font-body: 'EB Garamond', serif;
@@ -35,25 +35,25 @@
   }
 
   .dark {
-    --background: 240 10% 4%;
-    --foreground: 45 50% 85%;
-    --card: 240 10% 8%;
-    --card-foreground: 45 50% 85%;
-    --popover: 240 10% 4%;
-    --popover-foreground: 45 50% 85%;
-    --primary: 275 85% 65%;
-    --primary-foreground: 275 85% 98%;
-    --secondary: 240 5% 15%;
-    --secondary-foreground: 45 50% 85%;
-    --muted: 240 5% 20%;
-    --muted-foreground: 240 5% 65%;
-    --accent: 300 70% 60%;
-    --accent-foreground: 300 70% 98%;
+    --background: 220 20% 10%;
+    --foreground: 220 15% 75%;
+    --card: 220 20% 13%;
+    --card-foreground: 220 15% 88%;
+    --popover: 220 20% 10%;
+    --popover-foreground: 220 15% 88%;
+    --primary: 260 85% 75%;
+    --primary-foreground: 260 85% 98%;
+    --secondary: 220 15% 25%;
+    --secondary-foreground: 220 15% 88%;
+    --muted: 220 10% 30%;
+    --muted-foreground: 220 10% 60%;
+    --accent: 200 80% 70%;
+    --accent-foreground: 200 80% 98%;
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 98%;
-    --border: 240 5% 25%;
-    --input: 240 5% 15%;
-    --ring: 275 85% 70%;
+    --border: 220 20% 25%;
+    --input: 220 15% 25%;
+    --ring: 260 85% 80%;
     --accent-hypatia: 83 85% 54%;
     --accent-hectae: 22 85% 64%;
     --accent-hella: 262 94% 69%;

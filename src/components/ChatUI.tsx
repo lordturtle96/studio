@@ -21,7 +21,7 @@ type Message = {
 
 export function ChatUI() {
     const [messages, setMessages] = useState<Message[]>([
-        { role: 'assistant', content: "I am Hypatia, a product designer and research-first ideator. Let's begin crafting your idea. What problem are we solving?", persona: 'hypatia' }
+        { role: 'assistant', content: "Welcome, seeker of creation. I am Hypatia, the first of three guides on your journey. Together, we shall transform your nascent ideas into tangible reality. Let us begin. What problem are we solving today?", persona: 'hypatia' }
     ]);
     const [input, setInput] = useState('');
     const [isLoading, setIsLoading] = useState(false);
