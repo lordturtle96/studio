@@ -19,6 +19,12 @@ export function PersonaAvatar({ persona }: { persona: PersonaId }) {
   const [isLoading, setIsLoading] = useState(!avatarInfo);
 
   useEffect(() => {
+    // A null persona can be passed when the UI is initializing, handle gracefully.
+    if (!persona) {
+        setIsLoading(true);
+        return;
+    }
+      
     if (avatarCache.has(persona)) {
       setAvatarInfo(avatarCache.get(persona)!);
       setIsLoading(false);
