@@ -37,11 +37,6 @@ export function EditorialPanel({ addMessage, updateMessage, finalizeMessage }: E
 
     const { getRootProps, getInputProps, isDragActive } = useDropzone({
         onDrop,
-        accept: {
-            'text/plain': ['.txt'],
-            'text/markdown': ['.md'],
-            'text/rtf': ['.rtf'],
-        }
     });
 
     const removeFile = (fileToRemove: File) => {
@@ -123,7 +118,7 @@ export function EditorialPanel({ addMessage, updateMessage, finalizeMessage }: E
                     ) : (
                         <p>Drag 'n' drop files here, or click to select files</p>
                     )}
-                    <p className="text-xs text-muted-foreground mt-1">Supports .txt, .md, .rtf</p>
+                    <p className="text-xs text-muted-foreground mt-1">Any document type supported</p>
                 </div>
 
                 {files.length > 0 && (
