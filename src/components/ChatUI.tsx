@@ -5,20 +5,24 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { Send, Loader2, User, FileText, Settings } from 'lucide-react';
 import type { Persona as PersonaId } from '@/lib/types';
 import { v4 as uuidv4 } from 'uuid';
 import { PersonaAvatar } from './PersonaAvatar';
+import { EditorialPanel } from './EditorialPanel';
 
 type Message = {
+    id: string;
     role: 'user' | 'assistant';
     content: string;
     persona?: PersonaId;
+    isStreaming?: boolean;
 };
 
 export function ChatUI() {
     const [messages, setMessages] = useState<Message[]>([
-        { role: 'assistant', content: "Greetings, seeker. I am Hypatia, your guide on the path of creation. Within this sanctum, your ideas will take form. Share your vision, your questions, or your scrolls, and together, we shall explore the wonders you wish to bring into being.", persona: 'hypatia' }
+        { id: uuidv4(), role: 'assistant', content: "Greetings, seeker. I am Hypatia, your guide on the path of creation. Within this sanctum, your ideas will take form. Share your vision, your questions, or your scrolls, and together, we shall explore the wonders you wish to bring into being.", persona: 'hypatia' }
     ]);
     const [input, setInput] = useState('');
     const [isLoading, setIsLoading] = useState(false);
@@ -46,7 +50,7 @@ export function ChatUI() {
     const handleSend = async () => {
         if (!input.trim() || !sessionId) return;
         
-        const userMessage: Message = { role: 'user', content: input };
+        const userMessage: Message = { id: uuidv4(), role: 'user', content: input };
         setMessages(prev => [...prev, userMessage]);
         const currentInput = input;
         setInput('');
@@ -68,13 +72,13 @@ export function ChatUI() {
             const newPersona = data.handoff ? data.handoff.to : data.persona;
             setActivePersona(newPersona);
 
-            const assistantMessage: Message = { role: 'assistant', content: data.assistantText, persona: newPersona };
+            const assistantMessage: Message = { id: uuidv4(), role: 'assistant', content: data.assistantText, persona: newPersona };
             
             setMessages(prev => [...prev, assistantMessage]);
 
         } catch (error) {
             console.error('Failed to send message:', error);
-            const errorMessage: Message = { role: 'assistant', content: `An error occurred: ${error instanceof Error ? error.message : 'Unknown error'}` };
+            const errorMessage: Message = { id: uuidv4(), role: 'assistant', content: `An error occurred: ${error instanceof Error ? error.message : 'Unknown error'}` };
             setMessages(prev => [...prev, errorMessage]);
         } finally {
             setIsLoading(false);
@@ -91,14 +95,48 @@ export function ChatUI() {
             handleSend();
         }
     };
+    
+    const addStreamingMessage = (message: Omit<Message, 'id' | 'isStreaming'>) => {
+        const messageId = uuidv4();
+        const newMessage: Message = {
+            ...message,
+            id: messageId,
+            isStreaming: true,
+        };
+        setMessages(prev => [...prev, newMessage]);
+        return messageId;
+    };
+    
+    const updateStreamingMessage = (id: string, chunk: string) => {
+        setMessages(prev =>
+            prev.map(m => (m.id === id ? { ...m, content: m.content + chunk } : m))
+        );
+    };
+    
+    const finalizeStreamingMessage = (id: string) => {
+        setMessages(prev =>
+            prev.map(m => (m.id === id ? { ...m, isStreaming: false } : m))
+        );
+    };
 
     return (
         <div className="w-full max-w-7xl h-[95vh] flex shadow-2xl bg-stone-base/80 rounded-lg hieroglyph-border text-stone-text">
             {/* Left Sidebar */}
             <div className="w-20 bg-stone-base p-2 flex flex-col items-center gap-4 border-r border-stone-dark">
-                 <Button variant="ghost" size="icon" className="text-stone-text hover:bg-stone-dark/50 hover:text-white">
-                    <FileText className="h-7 w-7"/>
-                </Button>
+                <Sheet>
+                    <SheetTrigger asChild>
+                        <Button variant="ghost" size="icon" className="text-stone-text hover:bg-stone-dark/50 hover:text-white">
+                            <FileText className="h-7 w-7"/>
+                        </Button>
+                    </SheetTrigger>
+                    <SheetContent side="left" className="bg-stone-base w-[500px] sm:w-[540px] p-0 hieroglyph-border-inner border-r-4 border-stone-dark">
+                         <EditorialPanel 
+                             addMessage={addStreamingMessage}
+                             updateMessage={updateStreamingMessage}
+                             finalizeMessage={finalizeStreamingMessage}
+                         />
+                    </SheetContent>
+                </Sheet>
                 <Button variant="ghost" size="icon" className="text-stone-text hover:bg-stone-dark/50 hover:text-white">
                     <Settings className="h-7 w-7"/>
                 </Button>
