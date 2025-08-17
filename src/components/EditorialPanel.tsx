@@ -66,21 +66,21 @@ export function EditorialPanel({ addMessage, updateMessage, finalizeMessage }: E
 
 
     return (
-        <div className="flex flex-col h-full bg-papyrus-bg text-stone-text p-4">
-            <header className="mb-4">
-                <h2 className="text-2xl font-bold text-center engraved-text">Editorial Review</h2>
-                <p className="text-center text-sm text-stone-text/80 mt-1">
-                    Present your writings to the scribe for analysis and feedback.
+        <div className="flex h-full flex-col bg-background p-4 text-foreground">
+            <header className="mb-4 border-b pb-4">
+                <h2 className="font-headline text-2xl font-bold text-center">Editorial Review</h2>
+                <p className="text-center text-sm text-muted-foreground mt-1">
+                    Present your writings for analysis and feedback.
                 </p>
             </header>
             
             <div className="flex items-center gap-4 mb-4">
-                <label htmlFor="project-type" className="font-bold engraved-text">Project Type:</label>
+                <label htmlFor="project-type" className="font-bold text-sm">Project Type:</label>
                 <Select value={projectType} onValueChange={setProjectType}>
-                    <SelectTrigger id="project-type" className="w-[180px] bg-stone-base/50 border-stone-dark">
+                    <SelectTrigger id="project-type" className="w-[180px]">
                         <SelectValue placeholder="Select type" />
                     </SelectTrigger>
-                    <SelectContent className="bg-stone-base border-stone-dark text-stone-text">
+                    <SelectContent>
                         <SelectItem value="Book">Book</SelectItem>
                         <SelectItem value="Short Story">Short Story</SelectItem>
                         <SelectItem value="Blog Post">Blog Post</SelectItem>
@@ -91,15 +91,15 @@ export function EditorialPanel({ addMessage, updateMessage, finalizeMessage }: E
                 </Select>
             </div>
 
-            <div className="flex-1 flex flex-col border-t-2 border-b-2 border-stone-dark/50 py-4">
-                <label htmlFor="document-text" className="font-bold engraved-text mb-2">Document Text:</label>
-                <ScrollArea className="flex-1 bg-papyrus-text-area-bg p-2 rounded-md border border-stone-dark/30">
+            <div className="flex-1 flex flex-col border-t-2 border-b-2 border-border/50 py-4">
+                <label htmlFor="document-text" className="font-bold text-sm mb-2">Document Text:</label>
+                <ScrollArea className="flex-1 rounded-md border bg-muted/30 p-2">
                     <Textarea
                         id="document-text"
                         placeholder="Paste your document text here..."
                         value={documentText}
                         onChange={(e) => setDocumentText(e.target.value)}
-                        className="h-full w-full bg-transparent border-none focus-visible:ring-0 text-base"
+                        className="h-full w-full resize-none bg-transparent border-none focus-visible:ring-0"
                         rows={20}
                         disabled={isLoading}
                     />
@@ -110,7 +110,7 @@ export function EditorialPanel({ addMessage, updateMessage, finalizeMessage }: E
                 <Button
                     onClick={handleAnalyze}
                     disabled={isLoading || !documentText.trim()}
-                    className="w-full text-lg py-6 bg-primary hover:bg-primary/90 text-primary-foreground"
+                    className="w-full text-lg py-6"
                 >
                     {isLoading ? (
                         <Loader2 className="mr-2 h-5 w-5 animate-spin" />
@@ -123,4 +123,3 @@ export function EditorialPanel({ addMessage, updateMessage, finalizeMessage }: E
         </div>
     );
 }
-

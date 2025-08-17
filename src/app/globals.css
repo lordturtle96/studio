@@ -7,88 +7,67 @@
 
 @layer base {
   :root {
-    --background: 34 25% 85%; /* #EADFCF - Light papyrus beige */
-    --foreground: 28 15% 24%; /* #4A3F30 - Dark brown for text */
+    --background: 34 25% 95%; /* #F5F1EB - A very light, soft cream, like fresh papyrus */
+    --foreground: 28 15% 24%; /* #4A3F30 - Dark brown for text, high contrast for readability */
     
-    --card: 33 25% 82%; /* #E6DBCB - Slightly darker papyrus */
+    --card: 33 25% 92%; /* #F0EAE4 - A slightly darker cream for card backgrounds */
     --card-foreground: 28 15% 24%;
 
-    --popover: 34 25% 85%;
+    --popover: 34 25% 95%;
     --popover-foreground: 28 15% 24%;
 
-    --primary: 30 30% 50%; /* #A68B6A - Muted gold/bronze for accents */
-    --primary-foreground: 34 25% 95%; /* #F5F1EB */
+    --primary: 30 30% 50%; /* #A68B6A - Muted gold/bronze for primary actions and highlights */
+    --primary-foreground: 34 25% 98%; /* #FCF9F6 - Almost white for text on primary buttons */
     
-    --secondary: 35 20% 70%; /* #C9BBAA - Light stone grey */
+    --secondary: 35 20% 80%; /* #D9D1C7 - A soft, light stone color for secondary elements */
     --secondary-foreground: 28 15% 24%;
 
-    --muted: 35 20% 75%; /* #D1C6B9 */
+    --muted: 35 20% 88%; /* #E6E0D9 - Very light muted stone */
     --muted-foreground: 30 10% 40%; /* #736B60 */
 
-    --accent: 30 30% 55%; /* #B3997A - A slightly lighter gold */
+    --accent: 30 30% 55%; /* #B3997A - A slightly lighter gold for hover states */
     --accent-foreground: 28 15% 24%;
 
     --destructive: 0 50% 45%; /* A muted, earthy red */
     --destructive-foreground: 34 25% 95%;
 
-    --border: 33 20% 70%; /* #C8BCAA */
-    --input: 33 20% 75%; /* #D0C5B8 */
+    --border: 33 20% 82%; /* #DBD4CC - Soft border color */
+    --input: 33 20% 85%; /* #E0D9D1 - Input background */
     --ring: 30 30% 50%;
 
     --radius: 0.5rem;
     --font-headline: 'Uncial Antiqua', cursive;
     --font-body: 'EB Garamond', serif;
-
-    --accent-hypatia: 190 30% 50%;
-    --accent-hectae: 30 30% 50%;
-    --accent-hella: 300 30% 50%;
-
-    /* New colors for the stone look */
-    --stone-base: 33 15% 78%; /* #CEC7BF */
-    --stone-dark: 33 15% 65%; /* #B5ADA4 */
-    --stone-darker: 33 15% 45%; /* #857E76 */
-    --stone-text: 28 15% 24%; /* #4A3F30 */
-    --papyrus-bg: 36 33% 89%; /* #F0E6D8 */
-    --papyrus-text-area-bg: 35 30% 86%; /* #EBDDCC */
-
   }
 
   .dark {
-     /* Keeping dark mode similar for now, can be themed later */
-    --background: 33 15% 15%; 
-    --foreground: 34 25% 85%;
+    --background: 30 10% 12%; /* #24211F - Deep, dark brown, almost black */
+    --foreground: 34 25% 85%; /* #EADFCF - Papyrus beige for text */
     
-    --card: 33 15% 20%;
+    --card: 30 10% 15%; /* #2B2724 */
     --card-foreground: 34 25% 85%;
 
-    --popover: 33 15% 15%;
+    --popover: 30 10% 12%;
     --popover-foreground: 34 25% 85%;
 
-    --primary: 30 30% 60%;
-    --primary-foreground: 33 15% 10%;
+    --primary: 30 30% 60%; /* #B3997A - A brighter gold for dark mode */
+    --primary-foreground: 30 10% 12%;
     
-    --secondary: 33 15% 25%;
+    --secondary: 30 10% 20%; /* #38322E */
     --secondary-foreground: 34 25% 85%;
 
-    --muted: 33 10% 30%;
-    --muted-foreground: 33 10% 60%;
+    --muted: 33 10% 25%; /* #45413C */
+    --muted-foreground: 33 10% 60%; /* #A39C94 */
 
-    --accent: 30 30% 65%;
-    --accent-foreground: 33 15% 10%;
+    --accent: 30 30% 65%; /* #C0A68A */
+    --accent-foreground: 30 10% 12%;
 
     --destructive: 0 50% 55%;
     --destructive-foreground: 34 25% 95%;
 
-    --border: 33 15% 30%;
-    --input: 33 15% 35%;
+    --border: 33 15% 30%; /* #524B44 */
+    --input: 33 15% 22%; /* #3F3A35 */
     --ring: 30 30% 60%;
-
-    --stone-base: 33 15% 20%;
-    --stone-dark: 33 15% 15%;
-    --stone-darker: 33 15% 30%;
-    --stone-text: 34 25% 85%;
-    --papyrus-bg: 33 15% 12%;
-    --papyrus-text-area-bg: 33 15% 18%;
   }
 }
 
@@ -105,24 +84,20 @@
   }
 }
 
-/* Custom styles for the stone/papyrus theme */
-@layer components {
-  .hieroglyph-border {
-    border: 4px solid transparent;
-    border-image: linear-gradient(to bottom, hsl(var(--stone-dark)), hsl(var(--stone-darker))) 1;
-    box-shadow: inset 0 0 5px hsla(var(--stone-darker), 0.5), 0 0 5px hsla(var(--stone-darker), 0.3);
-    padding: 0.5rem;
-    background-color: hsl(var(--stone-base));
-  }
+@layer utilities {
+    .fade-in-up {
+        animation: fade-in-up 0.8s ease-out forwards;
+        opacity: 0;
+    }
 
-  .hieroglyph-border-inner {
-     border: 2px solid hsl(var(--stone-dark));
-     padding: 1rem;
-     background-color: hsl(var(--papyrus-text-area-bg));
-  }
-
-  .engraved-text {
-    color: hsl(var(--stone-text));
-    text-shadow: 1px 1px 1px hsl(var(--stone-darker)), -1px -1px 1px hsl(var(--stone-base));
-  }
+    @keyframes fade-in-up {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
 }

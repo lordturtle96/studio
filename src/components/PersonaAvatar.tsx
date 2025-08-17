@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { Bot, Loader2 } from 'lucide-react';
 import type { Persona as PersonaId } from '@/lib/types';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { cn } from '@/lib/utils';
 
 type AvatarInfo = {
   url: string;
@@ -14,7 +15,7 @@ type AvatarInfo = {
 
 const avatarCache = new Map<PersonaId, AvatarInfo>();
 
-export function PersonaAvatar({ persona }: { persona: PersonaId }) {
+export function PersonaAvatar({ persona, isSmall = false }: { persona: PersonaId, isSmall?: boolean }) {
   const [avatarInfo, setAvatarInfo] = useState<AvatarInfo | null>(avatarCache.get(persona) || null);
   const [isLoading, setIsLoading] = useState(!avatarInfo);
 
@@ -53,46 +54,28 @@ export function PersonaAvatar({ persona }: { persona: PersonaId }) {
     fetchAvatar();
   }, [persona]);
   
-  // Custom styles for the portrait
-  const containerStyle: React.CSSProperties = {
-      width: '100%',
-      paddingBottom: '100%', // Makes the container a square
-      position: 'relative',
-      borderRadius: '8px',
-      overflow: 'hidden',
-      border: '4px solid hsl(var(--stone-dark))',
-      boxShadow: 'inset 0 0 10px hsl(var(--stone-darker)), 0 2px 5px hsl(var(--stone-darker))'
-  };
-  
-  const imageStyle: React.CSSProperties = {
-      position: 'absolute',
-      top: 0,
-      left: 0,
-      width: '100%',
-      height: '100%',
-      objectFit: 'cover',
-  }
+
+  const sizeClass = isSmall ? 'h-8 w-8' : 'h-12 w-12';
+  const iconSizeClass = isSmall ? 'h-4 w-4' : 'h-6 w-6';
 
   return (
-     <div style={containerStyle}>
+     <Avatar className={cn("border-2 border-white/50 shadow-md", sizeClass)}>
       {isLoading ? (
-          <div style={imageStyle} className="flex items-center justify-center bg-stone-base">
-            <Loader2 className="w-10 h-10 animate-spin text-stone-darker" />
+          <div className="flex h-full w-full items-center justify-center bg-secondary">
+            <Loader2 className={cn("animate-spin text-muted-foreground", iconSizeClass)} />
           </div>
       ) : avatarInfo ? (
-        <Image 
-            src={avatarInfo.url} 
-            alt={avatarInfo.alt} 
-            width={200}
-            height={200}
-            style={imageStyle}
-            priority
-        />
+        <>
+            <AvatarImage src={avatarInfo.url} alt={avatarInfo.alt} />
+            <AvatarFallback className="bg-secondary">
+                <Bot className={cn("text-muted-foreground", iconSizeClass)} />
+            </AvatarFallback>
+        </>
       ) : (
-         <div style={imageStyle} className="flex items-center justify-center bg-stone-base">
-            <Bot className="w-10 h-10 text-stone-darker" />
+         <div className="flex h-full w-full items-center justify-center bg-secondary">
+            <Bot className={cn("text-muted-foreground", iconSizeClass)} />
           </div>
       )}
-    </div>
+    </Avatar>
   );
 }
