@@ -1,13 +1,13 @@
 
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
-import { Textarea } from '@/components/ui/textarea';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Loader2, BookCheck } from 'lucide-react';
+import { Loader2, BookCheck, Upload, FileText, X } from 'lucide-react';
 import { generateEditorialSuggestions } from '@/ai/flows/generate-editorial-suggestions';
 import { useToast } from '@/hooks/use-toast';
+import { useDropzone } from 'react-dropzone';
 import {
   Select,
   SelectContent,
@@ -15,6 +15,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { cn } from '@/lib/utils';
 
 
 type EditorialPanelProps = {
@@ -25,18 +26,34 @@ type EditorialPanelProps = {
 
 
 export function EditorialPanel({ addMessage, updateMessage, finalizeMessage }: EditorialPanelProps) {
-    const [documentText, setDocumentText] = useState('');
+    const [files, setFiles] = useState<File[]>([]);
     const [projectType, setProjectType] = useState('Book');
     const [isLoading, setIsLoading] = useState(false);
     const { toast } = useToast();
 
+    const onDrop = useCallback((acceptedFiles: File[]) => {
+        setFiles(prev => [...prev, ...acceptedFiles]);
+    }, []);
+
+    const { getRootProps, getInputProps, isDragActive } = useDropzone({
+        onDrop,
+        accept: {
+            'text/plain': ['.txt'],
+            'text/markdown': ['.md'],
+            'text/rtf': ['.rtf'],
+        }
+    });
+
+    const removeFile = (fileToRemove: File) => {
+        setFiles(prev => prev.filter(file => file !== fileToRemove));
+    };
 
     const handleAnalyze = async () => {
-        if (!documentText.trim()) {
+        if (files.length === 0) {
             toast({
                 variant: 'destructive',
-                title: 'No Text Provided',
-                description: 'Please paste or type the document text before analyzing.',
+                title: 'No Documents Provided',
+                description: 'Please upload one or more documents before analyzing.',
             });
             return;
         }
@@ -49,6 +66,11 @@ export function EditorialPanel({ addMessage, updateMessage, finalizeMessage }: E
         });
 
         try {
+            const fileContents = await Promise.all(
+                files.map(file => file.text())
+            );
+            const documentText = fileContents.join('\n\n---\n\n');
+
             await generateEditorialSuggestions(
                 { projectType, documentText },
                 (chunk) => {
@@ -92,24 +114,44 @@ export function EditorialPanel({ addMessage, updateMessage, finalizeMessage }: E
             </div>
 
             <div className="flex-1 flex flex-col border-t-2 border-b-2 border-border/50 py-4">
-                <label htmlFor="document-text" className="font-bold text-sm mb-2">Document Text:</label>
-                <ScrollArea className="flex-1 rounded-md border bg-muted/30 p-2">
-                    <Textarea
-                        id="document-text"
-                        placeholder="Paste your document text here..."
-                        value={documentText}
-                        onChange={(e) => setDocumentText(e.target.value)}
-                        className="h-full w-full resize-none bg-transparent border-none focus-visible:ring-0"
-                        rows={20}
-                        disabled={isLoading}
-                    />
-                </ScrollArea>
+                <label className="font-bold text-sm mb-2">Upload Documents:</label>
+                <div {...getRootProps()} className={cn("flex-1 flex flex-col items-center justify-center rounded-md border-2 border-dashed bg-muted/30 p-4 text-center cursor-pointer transition-colors", isDragActive && "border-primary bg-primary/10")}>
+                    <input {...getInputProps()} />
+                    <Upload className="w-10 h-10 text-muted-foreground mb-2"/>
+                    {isDragActive ? (
+                        <p>Drop the files here ...</p>
+                    ) : (
+                        <p>Drag 'n' drop files here, or click to select files</p>
+                    )}
+                    <p className="text-xs text-muted-foreground mt-1">Supports .txt, .md, .rtf</p>
+                </div>
+
+                {files.length > 0 && (
+                     <div className="mt-4">
+                        <h3 className="font-bold text-sm mb-2">Selected Files:</h3>
+                        <ScrollArea className="h-32 rounded-md border bg-muted/30 p-2">
+                           <ul className="space-y-2">
+                                {files.map((file, i) => (
+                                    <li key={i} className="flex items-center justify-between text-sm bg-background p-2 rounded-md">
+                                        <div className="flex items-center gap-2 truncate">
+                                            <FileText className="w-4 h-4" />
+                                            <span className="truncate">{file.name}</span>
+                                        </div>
+                                        <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => removeFile(file)}>
+                                            <X className="w-4 h-4"/>
+                                        </Button>
+                                    </li>
+                                ))}
+                            </ul>
+                        </ScrollArea>
+                    </div>
+                )}
             </div>
 
             <footer className="mt-4">
                 <Button
                     onClick={handleAnalyze}
-                    disabled={isLoading || !documentText.trim()}
+                    disabled={isLoading || files.length === 0}
                     className="w-full text-lg py-6"
                 >
                     {isLoading ? (
@@ -117,7 +159,7 @@ export function EditorialPanel({ addMessage, updateMessage, finalizeMessage }: E
                     ) : (
                         <BookCheck className="mr-2 h-5 w-5" />
                     )}
-                    {isLoading ? 'Analyzing...' : 'Analyze with Scribe'}
+                    {isLoading ? 'Analyzing...' : `Analyze ${files.length} File(s)`}
                 </Button>
             </footer>
         </div>

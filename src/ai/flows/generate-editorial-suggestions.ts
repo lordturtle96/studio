@@ -14,7 +14,7 @@ import {z} from 'genkit';
 
 const GenerateEditorialSuggestionsInputSchema = z.object({
   projectType: z.string().describe('The type of project being written (e.g., Book, Research Paper, Blog Post).'),
-  documentText: z.string().describe('The text content of the document to be analyzed.'),
+  documentText: z.string().describe('The text content of the document to be analyzed. This can be very long.'),
 });
 export type GenerateEditorialSuggestionsInput = z.infer<typeof GenerateEditorialSuggestionsInputSchema>;
 
@@ -65,5 +65,3 @@ const editorialSuggestionsPrompt = ai.definePrompt({
   Begin with a brief, encouraging introduction in your persona as Thamun before presenting the numbered list of suggestions.
   `,
 });
-
-    
