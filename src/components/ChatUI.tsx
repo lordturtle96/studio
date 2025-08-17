@@ -10,7 +10,7 @@ import type { Persona as PersonaId } from '@/lib/types';
 import { v4 as uuidv4 } from 'uuid';
 import { PersonaAvatar } from './PersonaAvatar';
 import { EditorialPanel } from './EditorialPanel';
-import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetTrigger, SheetClose } from '@/components/ui/sheet';
 import { cn } from '@/lib/utils';
 
 
@@ -151,6 +151,7 @@ export function ChatUI() {
                                     
                                     <div className="flex-1 rounded-lg border bg-background p-3.5 shadow-sm">
                                         <p className="text-base leading-relaxed" style={{whiteSpace: 'pre-wrap'}}>{msg.content}</p>
+
                                     </div>
                                 </div>
                             ))}

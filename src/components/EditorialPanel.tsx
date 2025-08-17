@@ -16,6 +16,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { cn } from '@/lib/utils';
+import { SheetClose } from '@/components/ui/sheet';
 
 
 type EditorialPanelProps = {
@@ -84,11 +85,17 @@ export function EditorialPanel({ addMessage, updateMessage, finalizeMessage }: E
 
     return (
         <div className="flex h-full flex-col bg-background p-4 text-foreground">
-            <header className="mb-4 border-b pb-4">
-                <h2 className="font-headline text-2xl font-bold text-center">Editorial Review</h2>
-                <p className="text-center text-sm text-muted-foreground mt-1">
+            <header className="relative mb-4 border-b pb-4 text-center">
+                <h2 className="font-headline text-2xl font-bold">Editorial Review</h2>
+                <p className="text-sm text-muted-foreground mt-1">
                     Present your writings for analysis and feedback.
                 </p>
+                <SheetClose asChild>
+                    <Button variant="ghost" size="icon" className="absolute top-0 right-0">
+                        <X className="h-5 w-5" />
+                        <span className="sr-only">Close</span>
+                    </Button>
+                </SheetClose>
             </header>
             
             <div className="flex items-center gap-4 mb-4">
@@ -144,18 +151,20 @@ export function EditorialPanel({ addMessage, updateMessage, finalizeMessage }: E
             </div>
 
             <footer className="mt-4">
-                <Button
-                    onClick={handleAnalyze}
-                    disabled={isLoading || files.length === 0}
-                    className="w-full text-lg py-6"
-                >
-                    {isLoading ? (
-                        <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                    ) : (
-                        <BookCheck className="mr-2 h-5 w-5" />
-                    )}
-                    {isLoading ? 'Analyzing...' : `Analyze ${files.length} File(s)`}
-                </Button>
+                 <SheetClose asChild>
+                    <Button
+                        onClick={handleAnalyze}
+                        disabled={isLoading || files.length === 0}
+                        className="w-full text-lg py-6"
+                    >
+                        {isLoading ? (
+                            <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                        ) : (
+                            <BookCheck className="mr-2 h-5 w-5" />
+                        )}
+                        {isLoading ? 'Analyzing...' : `Analyze ${files.length} File(s)`}
+                    </Button>
+                </SheetClose>
             </footer>
         </div>
     );
