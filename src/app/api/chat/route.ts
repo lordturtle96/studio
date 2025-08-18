@@ -1,26 +1,50 @@
 
+'use server';
+
 import {NextRequest, NextResponse} from 'next/server';
-import {processUserMessage} from '@/lib/orchestrator';
+import {generateResponse} from '@/ai/flows/generate-response';
 import {rateLimit, requireApiKey} from '@/lib/auth';
 
 export async function POST(req: NextRequest) {
   try {
     // Basic Auth and Rate Limiting
-    // requireApiKey(req); 
+    // requireApiKey(req);
     // rateLimit(req);
 
-    const {sessionId, userText} = await req.json();
+    const {messages} = await req.json();
 
-    if (!sessionId || !userText) {
+    if (!messages) {
       return NextResponse.json(
-        {error: 'Missing sessionId or userText'},
+        {error: 'Missing messages'},
         {status: 400}
       );
     }
-
-    const response = await processUserMessage({ sessionId, userText });
     
-    return NextResponse.json(response);
+    const lastMessage = messages[messages.length - 1];
+    if (lastMessage.role !== 'user') {
+        return NextResponse.json(
+            {error: 'Last message must be from the user'},
+            {status: 400}
+        );
+    }
+
+    const readableStream = new ReadableStream({
+      async start(controller) {
+        await generateResponse(
+            { prompt: lastMessage.content },
+            (chunk) => {
+              controller.enqueue(chunk);
+            }
+        );
+        controller.close();
+      },
+    });
+
+    return new Response(readableStream, {
+        headers: {
+            'Content-Type': 'text/plain; charset=utf-8',
+        }
+    });
 
   } catch (e: any) {
     console.error('API Error:', e);

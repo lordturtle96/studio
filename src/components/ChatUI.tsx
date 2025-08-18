@@ -63,36 +63,44 @@ export function ChatUI() {
         if (!input.trim() || !sessionId) return;
         
         const userMessage: Message = { id: uuidv4(), role: 'user', content: input };
-        setMessages(prev => [...prev, userMessage]);
+        const newMessages = [...messages, userMessage];
+        setMessages(newMessages);
         const currentInput = input;
         setInput('');
         setIsLoading(true);
+
+        const assistantMsgId = addStreamingMessage({
+            role: 'assistant',
+            content: '',
+            persona: activePersona,
+        });
 
         try {
             const response = await fetch('/api/chat', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ sessionId, userText: currentInput }),
+                body: JSON.stringify({ messages: newMessages.map(m => ({role: m.role, content: m.content}))}),
             });
 
-            if (!response.ok) {
+            if (!response.ok || !response.body) {
                 const errorData = await response.json();
                 throw new Error(errorData.error || 'API request failed');
             }
-
-            const data = await response.json();
-            const newPersona = data.handoff ? data.handoff.to : data.persona;
-            setActivePersona(newPersona);
-
-            const assistantMessage: Message = { id: uuidv4(), role: 'assistant', content: data.assistantText, persona: newPersona };
             
-            setMessages(prev => [...prev, assistantMessage]);
+            const reader = response.body.getReader();
+            const decoder = new TextDecoder();
+            while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
+                const chunk = decoder.decode(value, { stream: true });
+                updateStreamingMessage(assistantMsgId, chunk);
+            }
 
         } catch (error) {
             console.error('Failed to send message:', error);
-            const errorMessage: Message = { id: uuidv4(), role: 'assistant', content: `An error occurred: ${error instanceof Error ? error.message : 'Unknown error'}` };
-            setMessages(prev => [...prev, errorMessage]);
+            updateStreamingMessage(assistantMsgId, `An error occurred: ${error instanceof Error ? error.message : 'Unknown error'}`);
         } finally {
+            finalizeStreamingMessage(assistantMsgId);
             setIsLoading(false);
         }
     };
@@ -155,13 +163,16 @@ export function ChatUI() {
                                     </div>
                                 </div>
                             ))}
-                            {isLoading && (
+                            {isLoading && messages[messages.length - 1]?.isStreaming && (
                                 <div className="flex items-start gap-4">
-                                     <div className="flex h-8 w-8 items-center justify-center rounded-full border bg-background shadow-sm">
-                                        <Loader2 className="w-5 h-5 animate-spin text-primary" />
-                                    </div>
+                                     <div className="flex-shrink-0">
+                                        <PersonaAvatar persona={activePersona} isSmall={true} />
+                                     </div>
                                     <div className="flex-1 rounded-lg border bg-background p-3.5 shadow-sm">
-                                      <p className="text-base text-muted-foreground">{activePersona} is thinking...</p>
+                                      <p className="text-base text-muted-foreground">
+                                          <Loader2 className="w-4 h-4 mr-2 inline-block animate-spin text-primary" />
+                                          {messages[messages.length - 1].content}
+                                      </p>
                                     </div>
                                 </div>
                             )}
@@ -204,7 +215,7 @@ export function ChatUI() {
                             onClick={handleSend}
                             disabled={isLoading || !input.trim()}
                         >
-                            {isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : <Send className="h-5 w-5"/>}
+                            <Send className="h-5 w-5"/>
                         </Button>
                     </div>
                 </div>
