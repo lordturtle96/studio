@@ -7,7 +7,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Loader2, BookCheck, Upload, FileText, X } from 'lucide-react';
 import { generateEditorialSuggestions } from '@/ai/flows/generate-editorial-suggestions';
 import { useToast } from '@/hooks/use-toast';
-import { useDropzone } from 'react-dropzone';
+import { useDropzone, Accept } from 'react-dropzone';
 import {
   Select,
   SelectContent,
@@ -25,6 +25,11 @@ type EditorialPanelProps = {
     finalizeMessage: (id: string) => void;
 };
 
+const acceptedFileTypes: Accept = {
+    'text/plain': ['.txt'],
+    'text/markdown': ['.md'],
+    'text/csv': ['.csv'],
+};
 
 export function EditorialPanel({ addMessage, updateMessage, finalizeMessage }: EditorialPanelProps) {
     const [files, setFiles] = useState<File[]>([]);
@@ -38,6 +43,7 @@ export function EditorialPanel({ addMessage, updateMessage, finalizeMessage }: E
 
     const { getRootProps, getInputProps, isDragActive } = useDropzone({
         onDrop,
+        accept: acceptedFileTypes,
     });
 
     const removeFile = (fileToRemove: File) => {
@@ -125,7 +131,7 @@ export function EditorialPanel({ addMessage, updateMessage, finalizeMessage }: E
                     ) : (
                         <p>Drag 'n' drop files here, or click to select files</p>
                     )}
-                    <p className="text-xs text-muted-foreground mt-1">Any document type supported</p>
+                    <p className="text-xs text-muted-foreground mt-1">Supports .txt, .md, and .csv files</p>
                 </div>
 
                 {files.length > 0 && (
