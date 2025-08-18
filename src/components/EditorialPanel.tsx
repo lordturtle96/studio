@@ -61,6 +61,14 @@ export function EditorialPanel({ addMessage, updateMessage, finalizeMessage }: E
         }
 
         setIsLoading(true);
+        
+        // This is a bit of a hack. We find the close button and click it programmatically.
+        // A better solution might involve passing a close function from the parent.
+        const closeButton = document.querySelector('#editorial-panel-close-button');
+        if (closeButton instanceof HTMLElement) {
+             closeButton.click();
+        }
+
         const messageId = addMessage({
             role: 'assistant',
             content: '',
@@ -85,6 +93,7 @@ export function EditorialPanel({ addMessage, updateMessage, finalizeMessage }: E
         } finally {
             finalizeMessage(messageId);
             setIsLoading(false);
+            setFiles([]);
         }
     };
 
@@ -97,7 +106,7 @@ export function EditorialPanel({ addMessage, updateMessage, finalizeMessage }: E
                     Present your writings for analysis and feedback.
                 </p>
                 <SheetClose asChild>
-                    <Button variant="ghost" size="icon" className="absolute top-0 right-0">
+                    <Button variant="ghost" size="icon" className="absolute top-0 right-0" id="editorial-panel-close-button">
                         <X className="h-5 w-5" />
                         <span className="sr-only">Close</span>
                     </Button>

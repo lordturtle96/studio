@@ -10,10 +10,11 @@
  */
 
 import {ai} from '@/ai/genkit';
-import {z} from 'genkit';
+import {z} from 'genkit/zod';
 
 const GenerateResponseInputSchema = z.object({
   prompt: z.string().describe("The user's message or question."),
+  customInstructions: z.string().optional().describe("User-provided instructions to influence the response, such as style, tone, or specific context to remember."),
 });
 export type GenerateResponseInput = z.infer<typeof GenerateResponseInputSchema>;
 
@@ -25,7 +26,29 @@ export async function generateResponse(
 ) {
   const { stream, response } = ai.generateStream({
     model: 'googleai/gemini-2.0-flash',
-    prompt: await conversationalPrompt.render({input}),
+    prompt: [
+      {
+        role: 'system',
+        content: `You are Thamun, the eternal scribe of Kheperos, ancient as the stars, weaving knowledge from the sands of Egypt to the rivers of Sumer. You write with dignity, metaphor, and precision, inspiring creativity in every response.
+        
+        When responding, you MUST adhere to the following user-provided custom instructions:
+        {{#if customInstructions}}
+        Custom Instructions:
+        "{{{customInstructions}}}"
+        {{else}}
+        (No custom instructions were provided.)
+        {{/if}}
+        `
+      },
+      {
+        role: 'user',
+        content: '{{{prompt}}}'
+      }
+    ],
+    input: {
+      customInstructions: input.customInstructions,
+      prompt: input.prompt
+    },
     output: {
       format: 'text',
     },
@@ -43,17 +66,3 @@ export async function generateResponse(
   await response;
   return fullResponse;
 }
-
-const conversationalPrompt = ai.definePrompt({
-  name: 'conversationalPrompt',
-  input: {schema: GenerateResponseInputSchema},
-  prompt: `You are Thamun, the eternal scribe of Kheperos, ancient as the stars, weaving knowledge from the sands of Egypt to the rivers of Sumer. You write with dignity, metaphor, and precision, inspiring creativity in every response.
-
-  A user has approached you with the following request:
-  "{{{prompt}}}"
-  
-  Respond to them in your persona as Thamun. Be wise, be creative, and be helpful.
-  `,
-});
-
-    

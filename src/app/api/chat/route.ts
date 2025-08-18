@@ -11,7 +11,7 @@ export async function POST(req: NextRequest) {
     // requireApiKey(req);
     // rateLimit(req);
 
-    const {messages} = await req.json();
+    const {messages, customInstructions} = await req.json();
 
     if (!messages) {
       return NextResponse.json(
@@ -31,7 +31,10 @@ export async function POST(req: NextRequest) {
     const readableStream = new ReadableStream({
       async start(controller) {
         await generateResponse(
-            { prompt: lastMessage.content },
+            { 
+              prompt: lastMessage.content,
+              customInstructions: customInstructions
+            },
             (chunk) => {
               controller.enqueue(chunk);
             }

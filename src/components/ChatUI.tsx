@@ -10,9 +10,10 @@ import type { Persona as PersonaId } from '@/lib/types';
 import { v4 as uuidv4 } from 'uuid';
 import { PersonaAvatar } from './PersonaAvatar';
 import { EditorialPanel } from './EditorialPanel';
+import { CharacterPanel } from './CharacterPanel';
 import { Sheet, SheetContent, SheetTrigger, SheetClose } from '@/components/ui/sheet';
 import { cn } from '@/lib/utils';
-
+import { useToast } from '@/hooks/use-toast';
 
 type Message = {
     id: string;
@@ -30,6 +31,9 @@ export function ChatUI() {
     const [activePersona, setActivePersona] = useState<PersonaId>('hypatia');
     const scrollAreaRef = useRef<HTMLDivElement>(null);
     const [showWelcome, setShowWelcome] = useState(false);
+    const [customInstructions, setCustomInstructions] = useState('');
+    const { toast } = useToast();
+
 
     useEffect(() => {
         let storedSessionId = localStorage.getItem('foundryflow_session_id');
@@ -38,6 +42,12 @@ export function ChatUI() {
             localStorage.setItem('foundryflow_session_id', storedSessionId);
         }
         setSessionId(storedSessionId);
+
+        const storedInstructions = localStorage.getItem('foundryflow_custom_instructions');
+        if (storedInstructions) {
+            setCustomInstructions(storedInstructions);
+        }
+
 
         // Delayed initial message for animation
         setTimeout(() => {
@@ -48,6 +58,15 @@ export function ChatUI() {
         }, 500);
 
     }, []);
+
+    const handleSaveInstructions = (newInstructions: string) => {
+        setCustomInstructions(newInstructions);
+        localStorage.setItem('foundryflow_custom_instructions', newInstructions);
+        toast({
+            title: "Wisdom Received",
+            description: "Your custom instructions have been saved and will guide the scribe.",
+        });
+    };
 
     useEffect(() => {
         if (scrollAreaRef.current) {
@@ -79,7 +98,10 @@ export function ChatUI() {
             const response = await fetch('/api/chat', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ messages: newMessages.map(m => ({role: m.role, content: m.content}))}),
+                body: JSON.stringify({ 
+                    messages: newMessages.map(m => ({role: m.role, content: m.content})),
+                    customInstructions: customInstructions
+                }),
             });
 
             if (!response.ok || !response.body) {
@@ -138,6 +160,17 @@ export function ChatUI() {
             prev.map(m => (m.id === id ? { ...m, isStreaming: false } : m))
         );
     };
+    
+    const addBotMessage = (content: string) => {
+        const newMessage: Message = {
+            id: uuidv4(),
+            role: 'assistant',
+            content: content,
+            persona: 'hypatia',
+            isStreaming: false,
+        };
+        setMessages(prev => [...prev, newMessage]);
+    };
 
     return (
         <div className="flex h-full w-full flex-col items-center justify-center p-4 sm:p-6 md:p-8">
@@ -182,12 +215,12 @@ export function ChatUI() {
 
                 <div className="border-t bg-card p-4 sm:p-6">
                     <div className="relative mx-auto max-w-3xl">
-                         <div className="absolute left-2 top-1/2 -translate-y-1/2">
+                         <div className="absolute left-2 top-1/2 -translate-y-1/2 flex items-center">
                            <Sheet>
                                 <SheetTrigger asChild>
                                     <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-foreground">
                                         <FileText className="h-5 w-5"/>
-                                        <span className="sr-only">Upload Document</span>
+                                        <span className="sr-only">Editorial Review</span>
                                     </Button>
                                 </SheetTrigger>
                                 <SheetContent side="left" className="w-[500px] sm:w-[540px] border-r bg-card p-0">
@@ -198,13 +231,28 @@ export function ChatUI() {
                                      />
                                 </SheetContent>
                             </Sheet>
+                            <Sheet>
+                                <SheetTrigger asChild>
+                                     <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-foreground">
+                                        <Settings className="h-5 w-5"/>
+                                        <span className="sr-only">Settings & Tools</span>
+                                    </Button>
+                                </SheetTrigger>
+                                <SheetContent side="left" className="w-[500px] sm:w-[540px] border-r bg-card p-0">
+                                    <CharacterPanel
+                                        addBotMessage={addBotMessage}
+                                        customInstructions={customInstructions}
+                                        onSaveInstructions={handleSaveInstructions}
+                                    />
+                                </SheetContent>
+                            </Sheet>
                         </div>
                         <Textarea
                             placeholder="Message Hypatia..."
                             value={input}
                             onChange={handleInputChange}
                             onKeyPress={handleKeyPress}
-                            className="resize-none rounded-full border-2 bg-background px-12 py-3 pr-20 shadow-sm focus:border-primary focus:ring-primary"
+                            className="resize-none rounded-full border-2 bg-background py-3 pl-24 pr-20 shadow-sm focus:border-primary focus:ring-primary"
                             rows={1}
                             disabled={isLoading}
                         />
