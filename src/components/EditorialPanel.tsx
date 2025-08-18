@@ -157,20 +157,18 @@ export function EditorialPanel({ addMessage, updateMessage, finalizeMessage }: E
             </div>
 
             <footer className="mt-4">
-                 <SheetClose asChild>
-                    <Button
-                        onClick={handleAnalyze}
-                        disabled={isLoading || files.length === 0}
-                        className="w-full text-lg py-6"
-                    >
-                        {isLoading ? (
-                            <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                        ) : (
-                            <BookCheck className="mr-2 h-5 w-5" />
-                        )}
-                        {isLoading ? 'Analyzing...' : `Analyze ${files.length} File(s)`}
-                    </Button>
-                </SheetClose>
+                 <Button
+                    onClick={handleAnalyze}
+                    disabled={isLoading || files.length === 0}
+                    className="w-full text-lg py-6"
+                >
+                    {isLoading ? (
+                        <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                    ) : (
+                        <BookCheck className="mr-2 h-5 w-5" />
+                    )}
+                    {isLoading ? 'Analyzing...' : `Analyze ${files.length} File(s)`}
+                </Button>
             </footer>
         </div>
     );
